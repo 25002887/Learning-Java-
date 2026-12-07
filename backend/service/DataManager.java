@@ -1,190 +1,276 @@
-import java.util.ArrayList;
-import java.util.List;
+package storage;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class DataManager {
 
-    // ------------------------------------------------------------------
-    // Data classes
-    // ------------------------------------------------------------------
-    public static class Question {
-        public final int id;
-        public final String topic;          // e.g. "Arrays", "Repetition"
-        public final String text;
-        public final String[] options;      // null or empty for short-answer questions
-        public final String correctAnswer;  // option letter (A/B/C/D) or short text
+    // =====================================
+    // FILE LOCATIONS
+    // =====================================
 
-        public Question(int id, String topic, String text, String[] options, String correctAnswer) {
-            this.id = id;
-            this.topic = topic;
-            this.text = text;
-            this.options = options;
-            this.correctAnswer = correctAnswer;
+    private static final String USERS_FILE = "data/users.txt";
+    private static final String CHAPTERS_FILE = "data/chapters.txt";
+    private static final String QUIZZES_FILE = "data/quizzes.txt";
+    private static final String QUESTIONS_FILE = "data/questions.txt";
+    private static final String EXERCISES_FILE = "data/exercises.txt";
+    private static final String PROGRESS_FILE = "data/progress.txt";
+
+
+    // =====================================
+    // 1. SAVE RECORDS
+    // =====================================
+
+    public void saveRecords(
+            String fileName,
+            String[] records,
+            int count)
+            throws InvalidInputException, IOException {
+
+        if (fileName == null || fileName.trim().isEmpty()) {
+            throw new InvalidInputException(
+                    "File name cannot be empty.");
         }
 
-        public boolean isMultipleChoice() {
-            return options != null && options.length > 0;
+        if (records == null || count < 0 || count > records.length) {
+            throw new InvalidInputException(
+                    "Invalid array or record counter.");
         }
 
-        public String display() {
-            StringBuilder sb = new StringBuilder(text);
-            if (isMultipleChoice()) {
-                for (int i = 0; i < options.length; i++) {
-                    sb.append("\n   ").append((char) ('A' + i)).append(". ").append(options[i]);
+        Path path = Path.of(fileName);
+
+        Path parent = path.getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                path, StandardCharsets.UTF_8)) {
+
+            for (int i = 0; i < count; i++) {
+
+                if (records[i] == null ||
+                        records[i].trim().isEmpty()) {
+
+                    throw new InvalidInputException(
+                            "Record at index " + i + " is empty.");
+                }
+
+                writer.write(records[i]);
+                writer.newLine();
+            }
+        }
+    }
+
+
+    // =====================================
+    // 2. LOAD RECORDS
+    // =====================================
+
+    public int loadRecords(
+            String fileName,
+            String[] records)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        if (fileName == null || fileName.trim().isEmpty()
+                || records == null) {
+
+            throw new InvalidInputException(
+                    "Invalid filename or array.");
+        }
+
+        Path path = Path.of(fileName);
+
+        for (int i = 0; i < records.length; i++) {
+            records[i] = null;
+        }
+
+        if (!Files.exists(path)) {
+            return 0;
+        }
+
+        int count = 0;
+
+        try (BufferedReader reader = Files.newBufferedReader(
+                path, StandardCharsets.UTF_8)) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                if (count >= records.length) {
+                    throw new StorageFullException(
+                            "Storage capacity is full.");
+                }
+
+                records[count] = line;
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+
+    // =====================================
+    // 3. SAVE AND LOAD USERS
+    // =====================================
+
+    public void saveUsers(String[] users, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(USERS_FILE, users, count);
+    }
+
+    public int loadUsers(String[] users)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(USERS_FILE, users);
+    }
+
+
+    // =====================================
+    // 4. SAVE AND LOAD CHAPTERS
+    // =====================================
+
+    public void saveChapters(String[] chapters, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(CHAPTERS_FILE, chapters, count);
+    }
+
+    public int loadChapters(String[] chapters)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(CHAPTERS_FILE, chapters);
+    }
+
+
+    // =====================================
+    // 5. SAVE AND LOAD QUIZZES
+    // =====================================
+
+    public void saveQuizzes(String[] quizzes, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(QUIZZES_FILE, quizzes, count);
+    }
+
+    public int loadQuizzes(String[] quizzes)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(QUIZZES_FILE, quizzes);
+    }
+
+
+    // =====================================
+    // 6. SAVE AND LOAD QUESTIONS
+    // =====================================
+
+    public void saveQuestions(String[] questions, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(QUESTIONS_FILE, questions, count);
+    }
+
+    public int loadQuestions(String[] questions)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(QUESTIONS_FILE, questions);
+    }
+
+
+    // =====================================
+    // 7. SAVE AND LOAD EXERCISES
+    // =====================================
+
+    public void saveExercises(String[] exercises, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(EXERCISES_FILE, exercises, count);
+    }
+
+    public int loadExercises(String[] exercises)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(EXERCISES_FILE, exercises);
+    }
+
+
+    // =====================================
+    // 8. SAVE AND LOAD STUDENT PROGRESS
+    // =====================================
+
+    public void saveProgress(String[] progress, int count)
+            throws InvalidInputException, IOException {
+
+        saveRecords(PROGRESS_FILE, progress, count);
+    }
+
+    public int loadProgress(String[] progress)
+            throws InvalidInputException,
+            StorageFullException, IOException {
+
+        return loadRecords(PROGRESS_FILE, progress);
+    }
+
+
+    // =====================================
+    // 9. FIND QUIZ BY ID
+    // =====================================
+
+    public String findQuizById(
+            String[] quizzes,
+            int quizCount,
+            String quizId)
+            throws InvalidInputException,
+            QuizNotFoundException {
+
+        if (quizzes == null ||
+                quizCount < 0 ||
+                quizCount > quizzes.length ||
+                quizId == null ||
+                quizId.trim().isEmpty()) {
+
+            throw new InvalidInputException(
+                    "Invalid quiz search information.");
+        }
+
+        for (int i = 0; i < quizCount; i++) {
+
+            if (quizzes[i] != null) {
+
+                int separator = quizzes[i].indexOf('|');
+
+                if (separator > 0) {
+
+                    String currentId =
+                            quizzes[i].substring(0, separator);
+
+                    if (currentId.equalsIgnoreCase(quizId.trim())) {
+                        return quizzes[i];
+                    }
                 }
             }
-            return sb.toString();
-        }
-    }
-
-    /** One graded answer. */
-    public static class GradedAnswer {
-        public final Question question;
-        public final String studentAnswer;
-        public final boolean correct;
-
-        public GradedAnswer(Question question, String studentAnswer, boolean correct) {
-            this.question = question;
-            this.studentAnswer = studentAnswer;
-            this.correct = correct;
-        }
-    }
-
-    /** Result of a whole quiz. */
-    public static class QuizResult {
-        public final List<GradedAnswer> answers = new ArrayList<>();
-        public int score = 0;
-
-        public int total() { return answers.size(); }
-
-        public double percentage() {
-            return total() == 0 ? 0 : (score * 100.0) / total();
         }
 
-        public List<GradedAnswer> wrongAnswers() {
-            List<GradedAnswer> wrong = new ArrayList<>();
-            for (GradedAnswer a : answers) {
-                if (!a.correct) wrong.add(a);
-            }
-            return wrong;
-        }
-
-        public String grade() {
-            double p = percentage();
-            if (p >= 90) return "Excellent";
-            if (p >= 70) return "Good";
-            if (p >= 50) return "Pass - keep practising";
-            return "Needs more revision";
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Question bank
-    // ------------------------------------------------------------------
-    private final List<Question> questionBank = new ArrayList<>();
-
-    public DataManager() {
-        loadSampleQuestions();
-    }
-
-    public void addQuestion(Question q) {
-        questionBank.add(q);
-    }
-
-    public List<String> getTopics() {
-        List<String> topics = new ArrayList<>();
-        for (Question q : questionBank) {
-            if (!topics.contains(q.topic)) topics.add(q.topic);
-        }
-        return topics;
-    }
-
-    public List<Question> getQuestionsByTopic(String topic) {
-        List<Question> result = new ArrayList<>();
-        for (Question q : questionBank) {
-            if (q.topic.equalsIgnoreCase(topic)) result.add(q);
-        }
-        return result;
-    }
-
-    // ------------------------------------------------------------------
-    // Auto-grading logic
-    // ------------------------------------------------------------------
-
-    /** Grades a single answer. Ignores case and extra spaces. */
-    public boolean gradeAnswer(Question q, String studentAnswer) {
-        if (studentAnswer == null) return false;
-        return normalize(studentAnswer).equals(normalize(q.correctAnswer));
-    }
-
-    /**
-     * Grades a whole quiz. studentAnswers[i] belongs to questions.get(i).
-     */
-    public QuizResult gradeQuiz(List<Question> questions, String[] studentAnswers) {
-        QuizResult result = new QuizResult();
-        for (int i = 0; i < questions.size(); i++) {
-            Question q = questions.get(i);
-            String answer = (i < studentAnswers.length) ? studentAnswers[i] : "";
-            boolean correct = gradeAnswer(q, answer);
-            if (correct) result.score++;
-            result.answers.add(new GradedAnswer(q, answer, correct));
-        }
-        return result;
-    }
-
-    /** Removes spaces/semicolons and lowercases so "A", " a " and "int[] x;" style answers match fairly. */
-    private String normalize(String s) {
-        return s.trim().toLowerCase().replaceAll("\\s+", "").replace(";", "");
-    }
-
-    /** For MCQ: true only if the input is a single valid option letter (A, B, C...). Short-answer: any non-empty text. */
-    public boolean isValidAnswer(Question q, String input) {
-        if (input == null || input.trim().isEmpty()) return false;
-        if (!q.isMultipleChoice()) return true;
-        String s = input.trim().toUpperCase();
-        if (s.length() != 1) return false;
-        int idx = s.charAt(0) - 'A';
-        return idx >= 0 && idx < q.options.length;
-    }
-
-    /** Text version of the correct answer, e.g. "B. 3" - used when asking the AI to explain. */
-    public String correctAnswerText(Question q) {
-        if (q.isMultipleChoice() && q.correctAnswer.length() == 1) {
-            int idx = Character.toUpperCase(q.correctAnswer.charAt(0)) - 'A';
-            if (idx >= 0 && idx < q.options.length) {
-                return q.correctAnswer.toUpperCase() + ". " + q.options[idx];
-            }
-        }
-        return q.correctAnswer;
-    }
-
-    // ------------------------------------------------------------------
-    // Sample questions (replace / extend with your team's content)
-    // ------------------------------------------------------------------
-    private void loadSampleQuestions() {
-        // ARRAYS
-        addQuestion(new Question(1, "Arrays",
-                "What is the index of the FIRST element in a Java array?",
-                new String[]{"0", "1", "-1", "It depends on the size"}, "A"));
-        addQuestion(new Question(2, "Arrays",
-                "Given int[] nums = {4, 8, 15, 16}; what is nums.length?",
-                new String[]{"3", "4", "15", "16"}, "B"));
-        addQuestion(new Question(3, "Arrays",
-                "Given int[] nums = {4, 8, 15, 16}; what does nums[2] return?",
-                new String[]{"8", "16", "15", "Error"}, "C"));
-        addQuestion(new Question(4, "Arrays",
-                "Which exception is thrown when you access nums[10] on an array of size 4?",
-                null, "ArrayIndexOutOfBoundsException"));
-
-        // REPETITION (LOOPS)
-        addQuestion(new Question(5, "Repetition",
-                "How many times does this loop run? for (int i = 0; i < 5; i++)",
-                new String[]{"4", "5", "6", "Infinite"}, "B"));
-        addQuestion(new Question(6, "Repetition",
-                "Which loop always runs its body at least once?",
-                new String[]{"for", "while", "do-while", "for-each"}, "C"));
-        addQuestion(new Question(7, "Repetition",
-                "What is the final value of sum? int sum = 0; for (int i = 1; i <= 3; i++) sum += i;",
-                null, "6"));
+        throw new QuizNotFoundException(
+                "Quiz ID " + quizId + " was not found.");
     }
 }
 
