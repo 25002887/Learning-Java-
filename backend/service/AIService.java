@@ -34,7 +34,8 @@ public class AIService {
     // Feature 1: wrong-answer explanation
     // ------------------------------------------------------------------
     public String explainWrongAnswer(String topic, String question,
-                                     String studentAnswer, String correctAnswer) {
+                                     String studentAnswer, String correctAnswer)
+            throws AIServiceException {
         String system = "You are a friendly Java programming tutor for beginner students. "
                 + "Explain in simple language, in under 120 words. Do not be condescending.";
         String user = "Topic: " + topic + "\n"
@@ -49,7 +50,8 @@ public class AIService {
     // ------------------------------------------------------------------
     // Feature 2: homework assistant
     // ------------------------------------------------------------------
-    public String askHomeworkAssistant(String topic, String studentQuestion) {
+    public String askHomeworkAssistant(String topic, String studentQuestion)
+            throws AIServiceException {
         String system = "You are a Java homework assistant for beginner students learning "
                 + topic + ". Guide the student with hints, explanations and small examples. "
                 + "Do NOT give the complete solution to a homework task; help them reach it "
@@ -60,9 +62,9 @@ public class AIService {
     // ------------------------------------------------------------------
     // HTTP call
     // ------------------------------------------------------------------
-    private String callLLM(String systemPrompt, String userMessage) {
+    private String callLLM(String systemPrompt, String userMessage) throws AIServiceException {
         if (!isConfigured()) {
-            return "[AI unavailable] API key not set. Set the ANTHROPIC_API_KEY environment variable.";
+            throw new AIServiceException("API key not set. Set the ANTHROPIC_API_KEY environment variable.");
         }
 
         String json = "{"
@@ -86,16 +88,19 @@ public class AIService {
                     client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() != 200) {
-                return "[AI error " + response.statusCode() + "] Could not get a response. Try again later.";
+                throw new AIServiceException("AI server returned error code " + response.statusCode() + ".");
             }
             String text = extractText(response.body());
-            return text.isEmpty() ? "[AI error] Empty response." : text;
+            if (text.isEmpty()) {
+                throw new AIServiceException("AI returned an empty response.");
+            }
+            return text;
 
         } catch (IOException e) {
-            return "[AI unavailable] Network problem: " + e.getMessage();
+            throw new AIServiceException("Network problem: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return "[AI unavailable] Request was interrupted.";
+            throw new AIServiceException("Request was interrupted.", e);
         }
     }
 
@@ -154,4 +159,6 @@ public class AIService {
         return sb.toString().trim();
     }
 }
+
+
 
