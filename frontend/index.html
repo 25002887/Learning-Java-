@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -64,8 +64,58 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(0, 175, 185, 0.45); }
       50% { box-shadow: 0 0 22px 4px rgba(240, 113, 103, 0.35); }
     }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.6deg); }
+    }
+    @keyframes popWiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.03); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
     .podium-first {
       animation: pulseGlow 2.6s infinite;
+    }
+    .animate-float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    .animate-float-card {
+      animation: floatCard 5s ease-in-out infinite;
+    }
+    .animate-badge-wiggle {
+      animation: popWiggle 3.8s ease-in-out infinite;
+    }
+    .animate-entrance {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-entrance-delay {
+      animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    .connector-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
     }
   </style>
 </head>
@@ -116,113 +166,227 @@
       </button>
     </nav>
 
-    <!-- Right: Streak/Points, Role Switcher, Theme Toggle -->
+    <!-- Right: Points Pill, Role Switch & Theme Toggle -->
     <div class="flex items-center gap-2.5">
-      <!-- Live Student Points Pill -->
-      <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] border border-[#F07167]/40 text-xs font-extrabold" title="Your XP Points">
+      <div class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/65 dark:bg-[#154759] border border-[#FED9B7] dark:border-[#00AFB9]/30 text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#F07167]"></i>
-        <span id="header-user-points" class="text-[#071E26] dark:text-[#F8FAFC]">1,450</span>
-        <span class="text-[#0081A7] dark:text-[#00AFB9] hidden sm:inline">XP</span>
+        <span id="header-user-points">1,450</span>
+        <span class="text-[#0081A7] dark:text-[#00AFB9]">XP</span>
       </div>
 
-      <!-- Role Quick Badge -->
-      <button onclick="toggleRoleView()" id="role-badge-btn" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00AFB9]/20 dark:bg-[#00AFB9]/25 text-[#0081A7] dark:text-[#F8FAFC] border border-[#00AFB9]/40 hover:bg-[#00AFB9]/30 transition-colors" title="Switch Student / Lecturer View">
-        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+      <button onclick="toggleRoleView()" class="px-3.5 py-1.5 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all">
+        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
         <span id="role-label">Student: Aiman</span>
       </button>
 
-      <!-- Dark / Light Mode Toggle -->
-      <button onclick="toggleTheme()" class="p-2 rounded-full border border-[#FED9B7] dark:border-[#154759] bg-white dark:bg-[#071E26] hover:scale-105 transition-all" aria-label="Toggle Theme">
-        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-[#FED9B7]"></i>
-        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-[#0081A7]"></i>
+      <button onclick="toggleTheme()" class="p-2 rounded-full bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-[#0081A7] dark:text-[#00AFB9] hover:border-[#F07167] transition-colors" title="Toggle Light/Dark Mode">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
 
-  <!-- Mobile Bottom/Sub Navigation Bar -->
-  <div class="md:hidden flex items-center justify-around border-b border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#0B2B36] py-2 px-2 overflow-x-auto">
-    <button data-tab="home" onclick="switchTab('home')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0081A7] text-white whitespace-nowrap">
-      Home
+  <!-- Mobile Bottom Navigation -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F8FAFC]/95 dark:bg-[#0B2B36]/95 backdrop-blur-md border-t border-[#FED9B7] dark:border-[#154759] flex justify-around py-2 px-1">
+    <button onclick="switchTab('home')" class="flex flex-col items-center gap-0.5 text-[10px] font-extrabold text-[#0081A7] dark:text-[#00AFB9]">
+      <i data-lucide="home" class="w-4 h-4"></i> Home
     </button>
-    <button data-tab="problems" onclick="switchTab('problems')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
-      Quests
+    <button onclick="switchTab('problems')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold opacity-75">
+      <i data-lucide="code-2" class="w-4 h-4"></i> Quests
     </button>
-    <button data-tab="contest" onclick="switchTab('contest')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
-      Arena
+    <button onclick="switchTab('contest')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold opacity-75">
+      <i data-lucide="trophy" class="w-4 h-4"></i> Arena
     </button>
-    <button data-tab="discuss" onclick="switchTab('discuss')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
-      AI Tutor
+    <button onclick="switchTab('discuss')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold opacity-75">
+      <i data-lucide="bot" class="w-4 h-4"></i> AI Tutor
     </button>
-    <button data-tab="lecturer" onclick="switchTab('lecturer')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
-      Lecturer
+    <button onclick="switchTab('lecturer')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold opacity-75">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Lecturer
     </button>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TAB 0: HOMESCREEN (BUILDBOX EDITORIAL HERO + SUMMER DREAM PALETTE)    -->
+  <!-- TAB 0: HOMESCREEN (BUILDBOX EDITORIAL HERO + MARQUEE + SNEAK PEEK)    -->
   <!-- ===================================================================== -->
-  <main id="view-home" class="tab-view min-h-[calc(100vh-4rem)] max-w-6xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-12">
-    
-    <!-- Editorial Split Hero Section (Matching Reference Layout) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <!-- Left 7 Cols: Pill Tag + Editorial Serif Headline + CTA + Quick Search -->
+  <main id="view-home" class="tab-view max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-12 relative overflow-hidden">
+    <!-- Decorative Floating Ambient Orbs -->
+    <div class="pointer-events-none absolute -top-10 -left-16 w-64 h-64 rounded-full bg-[#00AFB9]/10 blur-3xl animate-float-slow"></div>
+    <div class="pointer-events-none absolute top-44 -right-16 w-72 h-72 rounded-full bg-[#F07167]/10 blur-3xl animate-float-card"></div>
+
+    <!-- Split Editorial Hero Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end animate-entrance">
+      <!-- Left 7 Columns -->
       <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-[11px] font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9] shadow-sm">
-          <span>✦ INTERACTIVE JAVA LAB • 80+ SYLLABUS TOPICS</span>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-[11px] font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9] animate-float-slow">
+          <span>✦ Interactive Java Lab, Zero Setup</span>
         </div>
 
-        <h1 class="font-serif text-5xl sm:text-6xl lg:text-[64px] leading-[1.06] tracking-tight text-[#071E26] dark:text-[#F8FAFC]">
-          Master Java concepts.<br />
-          Let AI guide the
-          <span class="inline-block px-3.5 py-0.5 rounded-xl bg-[#00AFB9] text-[#071E26] font-sans font-extrabold text-4xl sm:text-5xl align-middle shadow-sm">code</span>
+        <h1 class="font-serif text-5xl sm:text-6xl lg:text-[64px] leading-[1.03] tracking-tight text-[#071E26] dark:text-[#F8FAFC]">
+          Master Java logic. Let classmates battle the
+          <span class="inline-block px-3.5 py-0.5 rounded-2xl bg-[#00AFB9] text-white italic shadow-sm animate-badge-wiggle">code</span>
         </h1>
 
-        <!-- Action Row: Solid Dark/Ocean CTA + Quick Search Input -->
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="switchTab('problems')" class="px-6 py-3 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-[#F8FAFC] font-bold text-sm shadow-md transition-all hover:scale-[1.02]">
+          <button onclick="switchTab('problems')" class="px-6 py-3.5 rounded-full bg-[#071E26] dark:bg-[#00AFB9] text-white dark:text-[#071E26] hover:bg-[#0081A7] dark:hover:bg-white font-extrabold text-sm shadow-md transition-all">
             Start Coding Free
           </button>
-          <div class="relative flex-1 min-w-[220px] max-w-xs">
-            <i data-lucide="search" class="w-4 h-4 text-[#0081A7] dark:text-[#00AFB9] absolute left-4 top-1/2 -translate-y-1/2"></i>
-            <input type="text" placeholder="Quick search Java topic..." onkeydown="if(event.key==='Enter'){ switchTab('problems'); filterTopics(this.value); document.getElementById('topic-search').value=this.value; }"
-              class="w-full pl-10 pr-12 py-3 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-xs font-semibold text-[#071E26] dark:text-[#F8FAFC] placeholder:text-[#071E26]/50 dark:placeholder:text-[#F8FAFC]/50 focus:outline-none focus:border-[#0081A7]" />
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FED9B7]/60 dark:bg-[#154759] text-[#071E26]/70 dark:text-[#FED9B7]">⌘K</span>
+
+          <div class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-[#0081A7]"></i>
+            <input type="text" placeholder="Quick search Java topic..." onkeydown="if(event.key==='Enter'){ switchTab('problems'); filterTopics(this.value); }"
+              class="bg-transparent text-xs font-semibold focus:outline-none w-full" />
+            <span class="px-2 py-0.5 rounded-md bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-[10px] font-mono opacity-65">⌘K</span>
           </div>
         </div>
       </div>
 
-      <!-- Right 5 Cols: Editorial Description + Quick Module Pills -->
-      <div class="lg:col-span-5 lg:pt-12 space-y-5">
-        <p class="text-sm sm:text-base leading-relaxed text-[#071E26]/80 dark:text-[#F8FAFC]/85 font-medium">
+      <!-- Right 5 Columns -->
+      <div class="lg:col-span-5 space-y-5 lg:pb-2">
+        <p class="text-sm sm:text-base leading-relaxed text-[#071E26]/80 dark:text-[#F8FAFC]/80">
           Instantly practice every Java chapter—from Syntax &amp; Loops to OOP, File Streams, and Collections—compete live with classmates, and track weekly marks in one workspace.
         </p>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('contest')" class="px-3.5 py-1.5 rounded-full bg-[#F07167]/15 dark:bg-[#F07167]/25 border border-[#F07167]/40 text-[#F07167] text-xs font-extrabold hover:bg-[#F07167] hover:text-white transition-colors">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchTab('contest')" class="px-3.5 py-1.5 rounded-full bg-[#F07167]/15 hover:bg-[#F07167] text-[#F07167] hover:text-white text-xs font-extrabold transition-colors">
             🏆 Live Class Arena
           </button>
-          <button onclick="switchTab('discuss')" class="px-3.5 py-1.5 rounded-full bg-[#00AFB9]/15 dark:bg-[#00AFB9]/25 border border-[#00AFB9]/40 text-[#0081A7] dark:text-[#00AFB9] text-xs font-extrabold hover:bg-[#00AFB9] hover:text-white transition-colors">
+          <button onclick="switchTab('discuss')" class="px-3.5 py-1.5 rounded-full bg-[#00AFB9]/15 hover:bg-[#00AFB9] text-[#0081A7] dark:text-[#00AFB9] hover:text-white text-xs font-extrabold transition-colors">
             🤖 Ask AI Study Buddy
           </button>
-          <button onclick="switchTab('lecturer')" class="px-3.5 py-1.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] border border-[#FED9B7] dark:border-[#154759] text-[#071E26] dark:text-[#FED9B7] text-xs font-extrabold hover:opacity-90 transition-opacity">
+          <button onclick="switchTab('lecturer')" class="px-3.5 py-1.5 rounded-full bg-[#0081A7]/15 hover:bg-[#0081A7] text-[#0081A7] dark:text-[#FED9B7] hover:text-white text-xs font-extrabold transition-colors">
             📊 Lecturer Analytics
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Muted Curriculum Module Strip (Inspired by Brand Logo Strip in Reference) -->
-    <section class="py-4 border-y border-[#FED9B7] dark:border-[#154759] flex flex-wrap items-center justify-between gap-4 text-xs font-extrabold uppercase tracking-widest text-[#0081A7]/65 dark:text-[#FED9B7]/60">
-      <button onclick="switchTab('problems'); selectTopic('java-syntax')" class="hover:text-[#F07167] transition-colors">JAVA SYNTAX</button>
-      <button onclick="switchTab('problems'); selectTopic('java-methods')" class="hover:text-[#F07167] transition-colors">METHODS</button>
-      <button onclick="switchTab('problems'); selectTopic('java-oop')" class="hover:text-[#F07167] transition-colors">OOP &amp; CLASSES</button>
-      <button onclick="switchTab('problems'); selectTopic('java-exceptions')" class="hover:text-[#F07167] transition-colors">EXCEPTIONS</button>
-      <button onclick="switchTab('problems'); selectTopic('java-files')" class="hover:text-[#F07167] transition-colors">FILE I/O</button>
-      <button onclick="switchTab('problems'); selectTopic('java-collections')" class="hover:text-[#F07167] transition-colors">COLLECTIONS</button>
-      <button onclick="switchTab('problems'); selectTopic('java-lambda')" class="hover:text-[#F07167] transition-colors">LAMBDAS</button>
+    <!-- Muted Curriculum Module Strip (Continuous Horizontal Marquee like Video 1) -->
+    <section class="marquee-wrapper py-4 border-y border-[#FED9B7] dark:border-[#154759] overflow-hidden relative">
+      <div class="marquee-track flex items-center gap-12 text-xs font-extrabold uppercase tracking-widest text-[#0081A7]/75 dark:text-[#FED9B7]/75">
+        <button onclick="switchTab('problems'); selectTopic('java-syntax')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> JAVA SYNTAX</button>
+        <button onclick="switchTab('problems'); selectTopic('java-methods')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> METHODS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-oop')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#0081A7]"></span> OOP &amp; CLASSES</button>
+        <button onclick="switchTab('problems'); selectTopic('java-exceptions')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> EXCEPTIONS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-files')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> FILE I/O</button>
+        <button onclick="switchTab('problems'); selectTopic('java-collections')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#0081A7]"></span> COLLECTIONS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-lambda')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> LAMBDAS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-recursion')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> RECURSION</button>
+        <!-- Duplicate set for seamless infinite loop -->
+        <button onclick="switchTab('problems'); selectTopic('java-syntax')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> JAVA SYNTAX</button>
+        <button onclick="switchTab('problems'); selectTopic('java-methods')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> METHODS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-oop')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#0081A7]"></span> OOP &amp; CLASSES</button>
+        <button onclick="switchTab('problems'); selectTopic('java-exceptions')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> EXCEPTIONS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-files')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> FILE I/O</button>
+        <button onclick="switchTab('problems'); selectTopic('java-collections')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#0081A7]"></span> COLLECTIONS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-lambda')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00AFB9]"></span> LAMBDAS</button>
+        <button onclick="switchTab('problems'); selectTopic('java-recursion')" class="hover:text-[#F07167] transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#F07167]"></span> RECURSION</button>
+      </div>
     </section>
 
-    <!-- Interactive Code Window Preview + Floating Classroom Card (Matching Reference Bottom Mockup) -->
-    <section class="relative rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-xl overflow-hidden">
+    <!-- =================================================================== -->
+    <!-- VIDEO 2 INSPIRED: ANIMATED JAVA SYLLABUS SNEAK-PEEK WORKFLOW CANVAS -->
+    <!-- =================================================================== -->
+    <section class="rounded-3xl bg-white dark:bg-[#071E26] text-[#071E26] dark:text-[#F8FAFC] border border-[#FED9B7] dark:border-[#154759] shadow-xl overflow-hidden animate-entrance-delay transition-colors">
+      <!-- Top Interactive Category Pills Bar -->
+      <div class="px-5 sm:px-7 py-4 border-b border-[#FED9B7] dark:border-[#154759] bg-[#FED9B7]/35 dark:bg-[#0B2B36] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="selectSneakPeek(0)" id="peek-tab-0" class="peek-tab px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#F07167] text-white shadow-sm transition-all">
+            Syntax &amp; Loops
+          </button>
+          <button onclick="selectSneakPeek(1)" id="peek-tab-1" class="peek-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-[#071E26] text-[#071E26]/75 dark:text-[#F8FAFC]/75 border border-[#FED9B7] dark:border-[#154759] hover:border-[#00AFB9] transition-all">
+            OOP &amp; Classes
+          </button>
+          <button onclick="selectSneakPeek(2)" id="peek-tab-2" class="peek-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-[#071E26] text-[#071E26]/75 dark:text-[#F8FAFC]/75 border border-[#FED9B7] dark:border-[#154759] hover:border-[#00AFB9] transition-all">
+            Exceptions &amp; File I/O
+          </button>
+          <button onclick="selectSneakPeek(3)" id="peek-tab-3" class="peek-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-[#071E26] text-[#071E26]/75 dark:text-[#F8FAFC]/75 border border-[#FED9B7] dark:border-[#154759] hover:border-[#00AFB9] transition-all">
+            Collections &amp; Lambdas
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-extrabold text-[#0081A7] dark:text-[#00AFB9]">
+          <span class="w-2 h-2 rounded-full bg-[#F07167] animate-ping"></span>
+          <span>Topic Sneak Peek • Auto-Flow</span>
+        </div>
+      </div>
+
+      <!-- Main Node-Graph Visual Canvas (Matching Video 2's Layout & Motion in Light Mode) -->
+      <div class="relative p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center bg-[#F8FAFC] dark:bg-[#071E26]" style="background-image: radial-gradient(rgba(0, 129, 167, 0.16) 1px, transparent 1px); background-size: 20px 20px;">
+        
+        <!-- Left 5 Cols: Vibrant Topic Card + Floating Prompt Pill Bar -->
+        <div class="lg:col-span-5 space-y-4 relative z-10">
+          <!-- Vibrant Spotlight Card -->
+          <div class="rounded-2xl p-6 bg-gradient-to-br from-[#F07167] via-[#0081A7] to-[#00AFB9] text-white shadow-lg space-y-3.5 transition-all duration-500">
+            <div class="flex items-center justify-between">
+              <span id="peek-chapter-badge" class="px-3 py-1 rounded-full bg-[#071E26]/30 backdrop-blur-sm text-[11px] font-extrabold uppercase tracking-wider">
+                Chapter 01 • Foundations
+              </span>
+              <span id="peek-xp-badge" class="px-2.5 py-0.5 rounded-full bg-[#FED9B7] text-[#071E26] text-[11px] font-extrabold">
+                +250 XP
+              </span>
+            </div>
+            <h3 id="peek-title" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+              Master Variables, Conditionals &amp; Loops
+            </h3>
+            <p id="peek-desc" class="text-xs sm:text-sm text-white/95 leading-relaxed">
+              Build rock-solid Java logic from your very first System.out.println() to nested for and while loops.
+            </p>
+            <div class="pt-1 flex items-center justify-between">
+              <button id="peek-launch-btn" onclick="switchTab('problems'); selectTopic('java-while-loop')" class="px-4 py-2 rounded-full bg-white text-[#071E26] hover:bg-[#FED9B7] font-extrabold text-xs shadow transition-transform hover:scale-105">
+                Start Lesson →
+              </button>
+              <span id="peek-topic-count" class="text-xs font-bold text-white">18 Quests</span>
+            </div>
+          </div>
+
+          <!-- Interactive Prompt Bar -->
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#00AFB9]/50 shadow-md flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-xl bg-[#F07167]/15 text-[#F07167] flex items-center justify-center shrink-0">
+                <i data-lucide="terminal" class="w-4 h-4"></i>
+              </span>
+              <span id="peek-typewriter-text" class="text-xs font-mono font-bold text-[#0081A7] dark:text-[#FED9B7] truncate">
+                Write a while-loop to count digits in 4096...
+              </span>
+            </div>
+            <button onclick="cycleSneakPeek()" class="w-8 h-8 rounded-full bg-[#00AFB9] hover:bg-[#F07167] text-white flex items-center justify-center shrink-0 transition-colors" title="Next Topic Preview">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Connected Node-Graph Flow with Animated SVG Wires -->
+        <div class="lg:col-span-7 relative rounded-2xl border border-[#FED9B7] dark:border-[#154759] bg-white/90 dark:bg-[#0B2B36]/85 backdrop-blur-md p-5 sm:p-6 space-y-5 shadow-sm">
+          <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
+            <span class="text-[#0081A7] dark:text-[#00AFB9]">Interactive Learning Pipeline</span>
+            <span class="text-[#F07167]">Click any node to open lesson</span>
+          </div>
+
+          <!-- Animated SVG Connector Line Behind Nodes -->
+          <div class="relative">
+            <svg class="hidden sm:block absolute top-1/2 left-6 right-6 -translate-y-1/2 w-[calc(100%-3rem)] h-6 pointer-events-none z-0" viewBox="0 0 400 24" fill="none">
+              <line x1="0" y1="12" x2="400" y2="12" stroke="#00AFB9" stroke-width="2.5" class="connector-line" />
+              <circle cx="133" cy="12" r="4" fill="#F07167" />
+              <circle cx="266" cy="12" r="4" fill="#0081A7" />
+            </svg>
+
+            <!-- 3 Connected Interactive Topic Nodes -->
+            <div id="peek-nodes-grid" class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Live Java Snippet Output Node -->
+          <div class="rounded-xl bg-[#F8FAFC] dark:bg-[#05161C] border border-[#FED9B7] dark:border-[#154759] p-4 font-mono text-xs space-y-1.5 relative">
+            <div class="flex items-center justify-between text-[10px]">
+              <span id="peek-code-filename" class="text-[#0081A7] dark:text-[#00AFB9] font-extrabold">LoopQuest.java</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#00AFB9]/15 text-[#0081A7] dark:text-[#00AFB9] font-extrabold">Sneak Peek Code</span>
+            </div>
+            <pre id="peek-code-snippet" class="overflow-x-auto leading-relaxed text-[#071E26] dark:text-[#F8FAFC] font-medium"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Code Window Preview + Floating Classroom Card -->
+    <section class="relative rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-xl overflow-hidden animate-entrance-delay">
       <!-- Window Chrome Header -->
       <div class="px-5 py-3.5 border-b border-[#FED9B7] dark:border-[#154759] bg-[#FED9B7]/35 dark:bg-[#071E26] flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -258,15 +422,15 @@
         </div>
 
         <!-- Right Floating Card (Echoing the "Upload your file" card in the reference image) -->
-        <div class="lg:col-span-5">
-          <div class="rounded-2xl bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] p-5 shadow-lg space-y-4">
+        <div class="lg:col-span-5 animate-float-card">
+          <div class="rounded-2xl bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] p-5 shadow-lg space-y-4 hover:shadow-xl transition-shadow">
             <div class="flex items-center justify-between border-b border-[#FED9B7]/70 dark:border-[#154759] pb-3">
               <span class="text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">Continue Your Java Track</span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]">18% Done</span>
             </div>
 
             <div class="p-5 rounded-2xl border-2 border-dashed border-[#00AFB9]/50 bg-[#F8FAFC] dark:bg-[#0B2B36]/60 text-center space-y-3">
-              <div class="w-12 h-12 mx-auto rounded-2xl bg-[#00AFB9] text-white flex items-center justify-center shadow-sm">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-[#00AFB9] text-white flex items-center justify-center shadow-sm animate-float-slow">
                 <i data-lucide="code-2" class="w-6 h-6"></i>
               </div>
               <div class="space-y-1">
@@ -1259,6 +1423,76 @@
     let activeContestStep = 0;
     let activeContestScore = 0;
 
+    // SNEAK PEEK SHOWCASE DATA (FOR HOMESCREEN VIDEO-2 STYLE INTERACTIVE SECTION)
+    const sneakPeekModules = [
+      {
+        badge: "Chapter 01 • Foundations",
+        xp: "+250 XP Total",
+        title: "Master Variables, Conditionals & Loops",
+        desc: "Build rock-solid Java logic from your very first System.out.println() to nested for and while loops.",
+        topicId: "java-while-loop",
+        count: "18 Interactive Quests",
+        prompt: "Write a while-loop to count digits in 4096...",
+        filename: "LoopQuest.java",
+        code: `for (int i = 1; i <= 5; i++) {\n    System.out.println("Quest Level " + i + " Unlocked!");\n}`,
+        nodes: [
+          { step: "Node 01", name: "Data Types & Casting", tag: "int, double, String", id: "java-data-types", color: "border-[#0081A7]" },
+          { step: "Node 02", name: "If...Else & Switch", tag: "Branching Logic", id: "java-if-else", color: "border-[#00AFB9]" },
+          { step: "Node 03", name: "For & While Loops", tag: "Iteration Mastery", id: "java-while-loop", color: "border-[#F07167]" }
+        ]
+      },
+      {
+        badge: "Chapter 02 • Object-Oriented",
+        xp: "+420 XP Total",
+        title: "Design Real Classes, Inheritance & Polymorphism",
+        desc: "Structure clean software using constructors, encapsulation, interfaces, and @Override polymorphism.",
+        topicId: "java-oop",
+        count: "21 Interactive Quests",
+        prompt: "Extend superclass Device into Laptop with @Override...",
+        filename: "StudentOOP.java",
+        code: `class Laptop extends Device {\n    @Override String boot() {\n        return "Powered On: " + brand;\n    }\n}`,
+        nodes: [
+          { step: "Node 01", name: "Classes & Constructors", tag: "new Object()", id: "java-constructors", color: "border-[#0081A7]" },
+          { step: "Node 02", name: "Encapsulation", tag: "private + getters", id: "java-encapsulation", color: "border-[#00AFB9]" },
+          { step: "Node 03", name: "Polymorphism", tag: "extends & @Override", id: "java-polymorphism", color: "border-[#F07167]" }
+        ]
+      },
+      {
+        badge: "Chapter 03 • Resilience & Files",
+        xp: "+310 XP Total",
+        title: "Catch Exceptions & Stream Files Safely",
+        desc: "Prevent crashes with try-catch blocks and read or write CSV mark sheets using BufferedReader.",
+        topicId: "java-exceptions",
+        count: "15 Interactive Quests",
+        prompt: "Safely read student marks with try-with-resources...",
+        filename: "MarksReader.java",
+        code: `try (BufferedReader br = new BufferedReader(reader)) {\n    return br.readLine();\n} catch (IOException e) { return "Error"; }`,
+        nodes: [
+          { step: "Node 01", name: "Try-Catch Blocks", tag: "Handle Exceptions", id: "java-exceptions", color: "border-[#0081A7]" },
+          { step: "Node 02", name: "File Create & Write", tag: "FileWriter API", id: "java-write-files", color: "border-[#00AFB9]" },
+          { step: "Node 03", name: "BufferedReader", tag: "Fast I/O Streams", id: "java-buffered-reader", color: "border-[#F07167]" }
+        ]
+      },
+      {
+        badge: "Chapter 04 • Data Structures",
+        xp: "+470 XP Total",
+        title: "Organize Data with ArrayList, HashSet & Lambdas",
+        desc: "Sort class leaderboards in one line, filter duplicates automatically, and write expressive Java lambdas.",
+        topicId: "java-arraylist",
+        count: "17 Interactive Quests",
+        prompt: "Filter passing student marks using ArrayList & ->...",
+        filename: "LeaderboardSort.java",
+        code: `scores.sort(Collections.reverseOrder());\nscores.removeIf(mark -> mark < 50);`,
+        nodes: [
+          { step: "Node 01", name: "ArrayList & LinkedList", tag: "Dynamic Lists", id: "java-arraylist", color: "border-[#0081A7]" },
+          { step: "Node 02", name: "HashSet & TreeSet", tag: "Unique & Sorted", id: "java-treeset", color: "border-[#00AFB9]" },
+          { step: "Node 03", name: "Java Lambdas", tag: "(x) -> expression", id: "java-lambda", color: "border-[#F07167]" }
+        ]
+      }
+    ];
+    let currentSneakPeekIdx = 0;
+    let sneakPeekAutoTimer = null;
+
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
@@ -1269,32 +1503,92 @@
       renderLeaderboard();
       renderStudentRoster(studentsRoster);
       initLecturerCharts();
+      selectSneakPeek(0);
+      startSneakPeekAutoCycle();
     });
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      const target = document.getElementById(`view-${tabName}`);
-      if (target) target.classList.remove('hidden');
+    function selectSneakPeek(idx) {
+      currentSneakPeekIdx = idx;
+      const item = sneakPeekModules[idx];
+      if (!item) return;
+
+      document.querySelectorAll('.peek-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = "peek-tab px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#F07167] text-white shadow-sm transition-all scale-105";
+        } else {
+          btn.className = "peek-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-[#071E26] text-[#071E26]/75 dark:text-[#F8FAFC]/75 border border-[#FED9B7] dark:border-[#154759] hover:border-[#00AFB9] transition-all";
+        }
+      });
+
+      document.getElementById('peek-chapter-badge').textContent = item.badge;
+      document.getElementById('peek-xp-badge').textContent = item.xp;
+      document.getElementById('peek-title').textContent = item.title;
+      document.getElementById('peek-desc').textContent = item.desc;
+      document.getElementById('peek-topic-count').textContent = item.count;
+      document.getElementById('peek-typewriter-text').textContent = item.prompt;
+      document.getElementById('peek-code-filename').textContent = item.filename;
+      document.getElementById('peek-code-snippet').textContent = item.code;
+
+      const launchBtn = document.getElementById('peek-launch-btn');
+      launchBtn.onclick = () => {
+        switchTab('problems');
+        selectTopic(item.topicId);
+      };
+
+      const nodesGrid = document.getElementById('peek-nodes-grid');
+      nodesGrid.innerHTML = item.nodes.map((node, nIdx) => `
+        <button onclick="switchTab('problems'); selectTopic('${node.id}')" class="text-left p-4 rounded-2xl bg-white dark:bg-[#071E26] border-2 ${node.color} shadow-md hover:shadow-lg hover:-translate-y-1 transition-all space-y-1.5 ${nIdx === 1 ? 'animate-float-slow' : 'animate-float-card'}">
+          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-[#F07167]">
+            <span>${node.step}</span>
+            <span>↗</span>
+          </div>
+          <div class="text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC] leading-snug">${node.name}</div>
+          <div class="inline-block px-2 py-0.5 rounded-md bg-[#FED9B7]/60 dark:bg-[#154759] font-mono text-[10px] font-bold text-[#0081A7] dark:text-[#00AFB9]">
+            ${node.tag}
+          </div>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function cycleSneakPeek() {
+      const next = (currentSneakPeekIdx + 1) % sneakPeekModules.length;
+      selectSneakPeek(next);
+    }
+
+    function startSneakPeekAutoCycle() {
+      clearInterval(sneakPeekAutoTimer);
+      sneakPeekAutoTimer = setInterval(() => {
+        const homeView = document.getElementById('view-home');
+        if (homeView && !homeView.classList.contains('hidden')) {
+          cycleSneakPeek();
+        }
+      }, 5500);
+    }
+
+    // =========================================================================
+    // NAVIGATION & THEME CONTROLS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${tabId}`);
+      if (targetView) targetView.classList.remove('hidden');
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isMatch = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-[#0081A7]', isMatch);
-        btn.classList.toggle('dark:text-[#00AFB9]', isMatch);
-        btn.classList.toggle('text-[#071E26]/75', !isMatch);
-        btn.classList.toggle('dark:text-[#F8FAFC]/75', !isMatch);
         const indicator = btn.querySelector('.tab-indicator');
-        if (indicator) indicator.classList.toggle('hidden', !isMatch);
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('text-[#0081A7]', 'dark:text-[#00AFB9]');
+          btn.classList.remove('text-[#071E26]/75', 'dark:text-[#F8FAFC]/75');
+          if (indicator) indicator.classList.remove('hidden');
+        } else {
+          btn.classList.remove('text-[#0081A7]', 'dark:text-[#00AFB9]');
+          btn.classList.add('text-[#071E26]/75', 'dark:text-[#F8FAFC]/75');
+          if (indicator) indicator.classList.add('hidden');
+        }
       });
 
-      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
-        const isMatch = btn.dataset.tab === tabName;
-        btn.classList.toggle('bg-[#0081A7]', isMatch);
-        btn.classList.toggle('text-white', isMatch);
-        btn.classList.toggle('text-[#071E26]/70', !isMatch);
-        btn.classList.toggle('dark:text-[#F8FAFC]/70', !isMatch);
-      });
-
-      if (tabName === 'lecturer' && performanceChartInstance) {
+      if (tabId === 'lecturer' && performanceChartInstance && masteryChartInstance) {
         performanceChartInstance.resize();
         masteryChartInstance.resize();
       }
@@ -1546,8 +1840,9 @@
 
       podiumEl.innerHTML = top3.map((student, idx) => {
         if (!student) return "";
+        const floatClasses = ["animate-float-card", "animate-float-slow", "animate-float-card"];
         return `
-          <div class="flex flex-col items-center">
+          <div class="flex flex-col items-center ${floatClasses[idx]}">
             <div class="w-11 h-11 rounded-2xl ${student.color} text-white font-extrabold text-xs flex items-center justify-center shadow-md mb-1.5">
               ${student.avatar}
             </div>
