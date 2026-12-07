@@ -1,1 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeLoop | Interactive Java Learning & Class Arena</title>
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Lecturer Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sd: {
+              ocean: '#0081A7',
+              teal: '#00AFB9',
+              cream: '#F8FAFC',
+              peach: '#FED9B7',
+              coral: '#F07167',
+              darkBg: '#071E26',
+              darkCard: '#0B2B36',
+              darkBorder: '#154759'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbars styled with Summer Dream palette */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 175, 185, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F07167;
+    }
+    .code-editor-area {
+      tab-size: 4;
+      -moz-tab-size: 4;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 175, 185, 0.45); }
+      50% { box-shadow: 0 0 22px 4px rgba(240, 113, 103, 0.35); }
+    }
+    .podium-first {
+      animation: pulseGlow 2.6s infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#071E26] dark:bg-[#071E26] dark:text-[#F8FAFC] font-sans antialiased transition-colors duration-200 selection:bg-[#F07167] selection:text-white">
 
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 h-16 border-b border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC]/95 dark:bg-[#0B2B36]/95 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between">
+    <!-- Left: Brand -->
+    <div class="flex items-center gap-6">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-full bg-[#0081A7] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4 text-[#F8FAFC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+            <line x1="14" y1="4" x2="10" y2="20"></line>
+          </svg>
+        </div>
+        <span class="font-extrabold text-xl tracking-tight text-[#071E26] dark:text-[#F8FAFC]">Code<span class="text-[#0081A7] dark:text-[#00AFB9]">Loop</span></span>
+        <span class="hidden xl:inline-block text-xs font-medium text-[#0081A7]/80 dark:text-[#FED9B7]/80">Learn Java Faster</span>
+      </button>
+    </div>
+
+    <!-- Center: Clean Buildbox-Style Navigation Links -->
+    <nav class="hidden md:flex items-center gap-1.5 h-16">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 text-sm font-bold transition-colors text-[#0081A7] dark:text-[#00AFB9]">
+        <span>Home</span>
+        <span class="tab-indicator absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+      </button>
+      <button data-tab="problems" onclick="switchTab('problems')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 text-sm font-bold text-[#071E26]/75 dark:text-[#F8FAFC]/75 hover:text-[#0081A7] dark:hover:text-[#00AFB9] transition-colors">
+        <span>Topics & Quests</span>
+        <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+      </button>
+      <button data-tab="contest" onclick="switchTab('contest')" class="nav-tab relative h-full px-3.5 flex items-center gap-2 text-sm font-bold text-[#071E26]/75 dark:text-[#F8FAFC]/75 hover:text-[#0081A7] dark:hover:text-[#00AFB9] transition-colors">
+        <span>Contest Arena</span>
+        <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-[#F07167] text-white">LIVE</span>
+        <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+      </button>
+      <button data-tab="discuss" onclick="switchTab('discuss')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 text-sm font-bold text-[#071E26]/75 dark:text-[#F8FAFC]/75 hover:text-[#0081A7] dark:hover:text-[#00AFB9] transition-colors">
+        <span>AI Tutor</span>
+        <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+      </button>
+      <button data-tab="lecturer" onclick="switchTab('lecturer')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 text-sm font-bold text-[#071E26]/75 dark:text-[#F8FAFC]/75 hover:text-[#0081A7] dark:hover:text-[#00AFB9] transition-colors">
+        <span>Lecturer Hub</span>
+        <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+      </button>
+    </nav>
+
+    <!-- Right: Streak/Points, Role Switcher, Theme Toggle -->
+    <div class="flex items-center gap-2.5">
+      <!-- Live Student Points Pill -->
+      <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] border border-[#F07167]/40 text-xs font-extrabold" title="Your XP Points">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#F07167]"></i>
+        <span id="header-user-points" class="text-[#071E26] dark:text-[#F8FAFC]">1,450</span>
+        <span class="text-[#0081A7] dark:text-[#00AFB9] hidden sm:inline">XP</span>
+      </div>
+
+      <!-- Role Quick Badge -->
+      <button onclick="toggleRoleView()" id="role-badge-btn" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00AFB9]/20 dark:bg-[#00AFB9]/25 text-[#0081A7] dark:text-[#F8FAFC] border border-[#00AFB9]/40 hover:bg-[#00AFB9]/30 transition-colors" title="Switch Student / Lecturer View">
+        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+        <span id="role-label">Student: Aiman</span>
+      </button>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button onclick="toggleTheme()" class="p-2 rounded-full border border-[#FED9B7] dark:border-[#154759] bg-white dark:bg-[#071E26] hover:scale-105 transition-all" aria-label="Toggle Theme">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-[#FED9B7]"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-[#0081A7]"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom/Sub Navigation Bar -->
+  <div class="md:hidden flex items-center justify-around border-b border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#0B2B36] py-2 px-2 overflow-x-auto">
+    <button data-tab="home" onclick="switchTab('home')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0081A7] text-white whitespace-nowrap">
+      Home
+    </button>
+    <button data-tab="problems" onclick="switchTab('problems')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
+      Quests
+    </button>
+    <button data-tab="contest" onclick="switchTab('contest')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
+      Arena
+    </button>
+    <button data-tab="discuss" onclick="switchTab('discuss')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
+      AI Tutor
+    </button>
+    <button data-tab="lecturer" onclick="switchTab('lecturer')" class="mobile-nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 whitespace-nowrap">
+      Lecturer
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 0: HOMESCREEN (BUILDBOX EDITORIAL HERO + SUMMER DREAM PALETTE)    -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="tab-view min-h-[calc(100vh-4rem)] max-w-6xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-12">
+    
+    <!-- Editorial Split Hero Section (Matching Reference Layout) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left 7 Cols: Pill Tag + Editorial Serif Headline + CTA + Quick Search -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-[11px] font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9] shadow-sm">
+          <span>✦ INTERACTIVE JAVA LAB • 80+ SYLLABUS TOPICS</span>
+        </div>
+
+        <h1 class="font-serif text-5xl sm:text-6xl lg:text-[64px] leading-[1.06] tracking-tight text-[#071E26] dark:text-[#F8FAFC]">
+          Master Java concepts.<br />
+          Let AI guide the
+          <span class="inline-block px-3.5 py-0.5 rounded-xl bg-[#00AFB9] text-[#071E26] font-sans font-extrabold text-4xl sm:text-5xl align-middle shadow-sm">code</span>
+        </h1>
+
+        <!-- Action Row: Solid Dark/Ocean CTA + Quick Search Input -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="switchTab('problems')" class="px-6 py-3 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-[#F8FAFC] font-bold text-sm shadow-md transition-all hover:scale-[1.02]">
+            Start Coding Free
+          </button>
+          <div class="relative flex-1 min-w-[220px] max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-[#0081A7] dark:text-[#00AFB9] absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input type="text" placeholder="Quick search Java topic..." onkeydown="if(event.key==='Enter'){ switchTab('problems'); filterTopics(this.value); document.getElementById('topic-search').value=this.value; }"
+              class="w-full pl-10 pr-12 py-3 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-xs font-semibold text-[#071E26] dark:text-[#F8FAFC] placeholder:text-[#071E26]/50 dark:placeholder:text-[#F8FAFC]/50 focus:outline-none focus:border-[#0081A7]" />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FED9B7]/60 dark:bg-[#154759] text-[#071E26]/70 dark:text-[#FED9B7]">⌘K</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Editorial Description + Quick Module Pills -->
+      <div class="lg:col-span-5 lg:pt-12 space-y-5">
+        <p class="text-sm sm:text-base leading-relaxed text-[#071E26]/80 dark:text-[#F8FAFC]/85 font-medium">
+          Instantly practice every Java chapter—from Syntax &amp; Loops to OOP, File Streams, and Collections—compete live with classmates, and track weekly marks in one workspace.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('contest')" class="px-3.5 py-1.5 rounded-full bg-[#F07167]/15 dark:bg-[#F07167]/25 border border-[#F07167]/40 text-[#F07167] text-xs font-extrabold hover:bg-[#F07167] hover:text-white transition-colors">
+            🏆 Live Class Arena
+          </button>
+          <button onclick="switchTab('discuss')" class="px-3.5 py-1.5 rounded-full bg-[#00AFB9]/15 dark:bg-[#00AFB9]/25 border border-[#00AFB9]/40 text-[#0081A7] dark:text-[#00AFB9] text-xs font-extrabold hover:bg-[#00AFB9] hover:text-white transition-colors">
+            🤖 Ask AI Study Buddy
+          </button>
+          <button onclick="switchTab('lecturer')" class="px-3.5 py-1.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] border border-[#FED9B7] dark:border-[#154759] text-[#071E26] dark:text-[#FED9B7] text-xs font-extrabold hover:opacity-90 transition-opacity">
+            📊 Lecturer Analytics
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Muted Curriculum Module Strip (Inspired by Brand Logo Strip in Reference) -->
+    <section class="py-4 border-y border-[#FED9B7] dark:border-[#154759] flex flex-wrap items-center justify-between gap-4 text-xs font-extrabold uppercase tracking-widest text-[#0081A7]/65 dark:text-[#FED9B7]/60">
+      <button onclick="switchTab('problems'); selectTopic('java-syntax')" class="hover:text-[#F07167] transition-colors">JAVA SYNTAX</button>
+      <button onclick="switchTab('problems'); selectTopic('java-methods')" class="hover:text-[#F07167] transition-colors">METHODS</button>
+      <button onclick="switchTab('problems'); selectTopic('java-oop')" class="hover:text-[#F07167] transition-colors">OOP &amp; CLASSES</button>
+      <button onclick="switchTab('problems'); selectTopic('java-exceptions')" class="hover:text-[#F07167] transition-colors">EXCEPTIONS</button>
+      <button onclick="switchTab('problems'); selectTopic('java-files')" class="hover:text-[#F07167] transition-colors">FILE I/O</button>
+      <button onclick="switchTab('problems'); selectTopic('java-collections')" class="hover:text-[#F07167] transition-colors">COLLECTIONS</button>
+      <button onclick="switchTab('problems'); selectTopic('java-lambda')" class="hover:text-[#F07167] transition-colors">LAMBDAS</button>
+    </section>
+
+    <!-- Interactive Code Window Preview + Floating Classroom Card (Matching Reference Bottom Mockup) -->
+    <section class="relative rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-xl overflow-hidden">
+      <!-- Window Chrome Header -->
+      <div class="px-5 py-3.5 border-b border-[#FED9B7] dark:border-[#154759] bg-[#FED9B7]/35 dark:bg-[#071E26] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#F07167]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#FED9B7] border border-[#F07167]/40"></span>
+          <span class="w-3 h-3 rounded-full bg-[#00AFB9]"></span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-[#0081A7] dark:text-[#00AFB9]">
+          <button onclick="switchTab('problems')" class="hover:underline">Open Full IDE →</button>
+        </div>
+      </div>
+
+      <!-- File Tabs Bar -->
+      <div class="flex items-center border-b border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#0B2B36] px-4 text-xs font-mono">
+        <span class="px-4 py-2.5 border-b-2 border-[#0081A7] font-bold text-[#0081A7] dark:text-[#00AFB9] bg-white dark:bg-[#071E26]">StudentApp.java</span>
+        <span class="px-4 py-2.5 text-[#071E26]/50 dark:text-[#F8FAFC]/50">GradeBook.java</span>
+        <span class="px-4 py-2.5 text-[#071E26]/50 dark:text-[#F8FAFC]/50">syllabus.json</span>
+      </div>
+
+      <!-- Split Preview Content: Left Java Snippet + Right Floating Action Card -->
+      <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-gradient-to-br from-[#F8FAFC] via-white to-[#FED9B7]/25 dark:from-[#071E26] dark:via-[#0B2B36] dark:to-[#071E26]">
+        <!-- Left Code Block -->
+        <div class="lg:col-span-7 font-mono text-xs sm:text-sm leading-7 text-[#071E26] dark:text-[#F8FAFC] overflow-x-auto">
+          <div><span class="text-[#0081A7]/50 select-none mr-4">1</span><span class="text-[#0081A7] dark:text-[#00AFB9] italic">// Interactive Java Classroom Workspace</span></div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">2</span><span class="text-[#F07167] font-bold">public class</span> <span class="text-[#0081A7] dark:text-[#00AFB9] font-bold">StudentApp</span> {</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">3</span>&nbsp;&nbsp;<span class="text-[#F07167] font-bold">public static void</span> main(String[] args) {</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">4</span>&nbsp;&nbsp;&nbsp;&nbsp;Syllabus java = <span class="text-[#F07167] font-bold">new</span> Syllabus(<span class="text-[#0081A7] dark:text-[#FED9B7]">"CSC204 Java"</span>);</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">5</span>&nbsp;&nbsp;&nbsp;&nbsp;java.practiceTopics(<span class="text-[#00AFB9] font-bold">81</span>);</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">6</span>&nbsp;&nbsp;&nbsp;&nbsp;Arena.battleClassmates(<span class="text-[#0081A7] dark:text-[#FED9B7]">"Section 01"</span>);</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">7</span>&nbsp;&nbsp;&nbsp;&nbsp;System.out.println(<span class="text-[#0081A7] dark:text-[#FED9B7]">"Ready for Lab 4!"</span>);</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">8</span>&nbsp;&nbsp;}</div>
+          <div><span class="text-[#0081A7]/50 select-none mr-4">9</span>}</div>
+        </div>
+
+        <!-- Right Floating Card (Echoing the "Upload your file" card in the reference image) -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] p-5 shadow-lg space-y-4">
+            <div class="flex items-center justify-between border-b border-[#FED9B7]/70 dark:border-[#154759] pb-3">
+              <span class="text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">Continue Your Java Track</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]">18% Done</span>
+            </div>
+
+            <div class="p-5 rounded-2xl border-2 border-dashed border-[#00AFB9]/50 bg-[#F8FAFC] dark:bg-[#0B2B36]/60 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-[#00AFB9] text-white flex items-center justify-center shadow-sm">
+                <i data-lucide="code-2" class="w-6 h-6"></i>
+              </div>
+              <div class="space-y-1">
+                <p class="text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">Next Quest: <span class="text-[#0081A7] dark:text-[#00AFB9] underline cursor-pointer" onclick="switchTab('problems')">Java While Loop</span></p>
+                <p class="text-[11px] text-[#071E26]/65 dark:text-[#F8FAFC]/65">Earn +35 XP • Covers all 10 syllabus chapters</p>
+              </div>
+              <button onclick="switchTab('problems')" class="w-full py-2.5 rounded-xl bg-[#0081A7] hover:bg-[#006A8A] text-white text-xs font-extrabold transition-colors">
+                Launch Code Workspace
+              </button>
+            </div>
+
+            <!-- Mini Progress Bar Strip at Bottom -->
+            <div class="p-3 rounded-xl bg-[#FED9B7]/40 dark:bg-[#0B2B36] flex items-center justify-between text-[11px] font-bold">
+              <span class="text-[#071E26] dark:text-[#F8FAFC]">Class Rank: #2 (Aiman)</span>
+              <span class="text-[#F07167] font-extrabold">1,450 XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: EXPLORE & PROBLEMS (CURRICULUM + LEETCODE SPLIT WORKSPACE)     -->
+  <!-- ===================================================================== -->
+  <main id="view-problems" class="tab-view hidden min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
+    
+    <!-- Left Curriculum Sidebar -->
+    <aside id="curriculum-sidebar" class="w-full lg:w-72 xl:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-[#FED9B7] dark:border-[#154759] bg-white dark:bg-[#0B2B36] flex flex-col lg:h-[calc(100vh-4rem)]">
+      <!-- Sidebar Search & Progress Header -->
+      <div class="p-3.5 border-b border-[#FED9B7] dark:border-[#154759] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9]">Java Syllabus 🚀</span>
+          <span id="syllabus-progress-text" class="text-xs font-extrabold text-[#F07167]">14 / 81 Solved</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[#FED9B7]/60 dark:bg-[#071E26] overflow-hidden">
+          <div id="syllabus-progress-bar" class="h-full bg-gradient-to-r from-[#0081A7] via-[#00AFB9] to-[#F07167] rounded-full transition-all duration-300" style="width: 18%;"></div>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-[#0081A7] absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="topic-search" type="text" placeholder="Search 80+ Java quests..." oninput="filterTopics(this.value)"
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] focus:outline-none focus:border-[#0081A7] dark:focus:border-[#00AFB9] transition-colors" />
+        </div>
+      </div>
+
+      <!-- Scrollable Topic Accordion Tree -->
+      <div id="curriculum-tree" class="overflow-y-auto flex-1 p-2 space-y-1 max-h-64 lg:max-h-none">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </aside>
+
+    <!-- Main LeetCode Split Workspace -->
+    <div class="flex-1 flex flex-col xl:flex-row lg:h-[calc(100vh-4rem)] overflow-hidden">
+      
+      <!-- Middle Pane: Concept Notes & Coding Problem -->
+      <section class="w-full xl:w-1/2 flex flex-col border-b xl:border-b-0 xl:border-r border-[#FED9B7] dark:border-[#154759] bg-white dark:bg-[#0B2B36] overflow-y-auto">
+        <!-- Sub-tabs inside Problem Pane -->
+        <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 border-b border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC]/95 dark:bg-[#0B2B36]/95 backdrop-blur">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0081A7] dark:text-[#00AFB9]">
+              <i data-lucide="file-code-2" class="w-4 h-4"></i> Quest &amp; Notes
+            </span>
+            <span class="text-[#FED9B7] dark:text-[#154759]">|</span>
+            <span id="problem-category-pill" class="text-xs text-[#F07167] font-bold">Java Tutorial</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="problem-status-badge" class="hidden items-center gap-1 text-xs font-extrabold text-[#0081A7] dark:text-[#00AFB9]">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Cleared!
+            </span>
+            <span id="problem-difficulty" class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]">Easy</span>
+          </div>
+        </div>
+
+        <!-- Content Body -->
+        <div class="p-5 sm:p-6 space-y-6">
+          <div>
+            <h1 id="problem-title" class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">1. Java Intro &amp; Hello World</h1>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] font-bold">Loot: <strong class="text-[#F07167]">+25 XP ✨</strong></span>
+              <span class="px-2.5 py-1 rounded-full bg-[#00AFB9]/15 dark:bg-[#00AFB9]/20 font-bold">Clear Rate: <strong class="text-[#0081A7] dark:text-[#00AFB9]">94.2%</strong></span>
+            </div>
+          </div>
+
+          <!-- Quick Concept Notes Box -->
+          <div class="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] space-y-2">
+            <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9]">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-[#F07167]"></i> Cheat-Sheet Notes 💡
+            </div>
+            <p id="topic-notes" class="text-sm leading-relaxed text-[#071E26]/85 dark:text-[#F8FAFC]/85">
+              Every Java application begins with a class definition matching the filename, and execution starts inside the <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-[#FED9B7]/70 dark:bg-[#0B2B36] text-[#0081A7] dark:text-[#00AFB9]">public static void main(String[] args)</code> method.
+            </p>
+            <pre id="topic-syntax-snippet" class="mt-2 p-3.5 rounded-xl bg-[#071E26] text-[#F8FAFC] font-mono text-xs overflow-x-auto border border-[#154759]">public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello, CodeLoop!");
+  }
+}</pre>
+          </div>
+
+          <!-- Problem Statement -->
+          <div class="space-y-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#F07167]">Your Coding Mission 🎯</h2>
+            <p id="problem-description" class="text-sm leading-relaxed text-[#071E26]/90 dark:text-[#F8FAFC]/90">
+              Complete the method <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-[#FED9B7]/70 dark:bg-[#071E26] text-[#0081A7] dark:text-[#00AFB9]">greetStudent(String name)</code> so that it returns the exact greeting string.
+            </p>
+          </div>
+
+          <!-- Examples -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9]">Sample Runs</h3>
+            <div id="problem-examples" class="space-y-2.5 font-mono text-xs">
+              <div class="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] space-y-1">
+                <div><span class="opacity-60">Input:</span> name = "Aiman"</div>
+                <div><span class="opacity-60">Output:</span> <span class="text-[#0081A7] dark:text-[#00AFB9] font-bold">"Welcome to Java, Aiman!"</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Constraints -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider opacity-65">Rules &amp; Constraints</h3>
+            <ul id="problem-constraints" class="list-disc list-inside text-xs font-mono opacity-80 space-y-1">
+              <li>1 &lt;= name.length() &lt;= 50</li>
+              <li>Java 17 LTS Standard Edition</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Java Code Editor + Console Output -->
+      <section class="w-full xl:w-1/2 flex flex-col bg-[#071E26] text-[#F8FAFC]">
+        <!-- Editor Top Bar -->
+        <div class="flex items-center justify-between px-4 py-2.5 bg-[#0B2B36] border-b border-[#154759]">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#0081A7]/30 border border-[#00AFB9]/40 text-xs font-mono font-bold text-[#00AFB9] flex items-center gap-1.5">
+              <i data-lucide="coffee" class="w-3.5 h-3.5 text-[#F07167]"></i> Solution.java
+            </span>
+            <span class="text-[11px] text-[#FED9B7]/70 hidden sm:inline">Java 17</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="askAiAboutCurrentProblem()" class="px-3 py-1 rounded-full bg-[#F07167]/20 hover:bg-[#F07167]/35 border border-[#F07167]/50 text-[#FED9B7] text-xs font-bold flex items-center gap-1 transition-all" title="Ask AI Tutor for a hint">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#F07167]"></i> AI Hint
+            </button>
+            <button onclick="resetStarterCode()" class="p-1.5 rounded-full hover:bg-[#154759] text-[#FED9B7] hover:text-white transition-colors" title="Reset Code">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Line Numbers + Textarea Code Editor -->
+        <div class="relative flex-1 flex min-h-[280px] xl:min-h-0 font-mono text-xs sm:text-sm overflow-hidden">
+          <div id="line-numbers" class="select-none py-4 px-3 text-right text-[#00AFB9]/50 bg-[#071E26] border-r border-[#154759] leading-6">
+            1<br>2<br>3<br>4<br>5<br>6<br>7<br>8
+          </div>
+          <textarea id="java-editor" spellcheck="false" oninput="syncLineNumbers()" onkeydown="handleEditorTab(event)"
+            class="code-editor-area flex-1 p-4 bg-[#071E26] text-[#F8FAFC] font-mono text-xs sm:text-sm leading-6 resize-none focus:outline-none w-full"></textarea>
+        </div>
+
+        <!-- Console & Test Results Drawer -->
+        <div class="border-t border-[#154759] bg-[#0B2B36] flex flex-col">
+          <div class="flex items-center justify-between px-4 py-2 border-b border-[#154759]">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#FED9B7]">
+              <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#00AFB9]"></i>
+              <span>Output Console</span>
+            </div>
+            <span id="execution-time-badge" class="text-[11px] font-mono text-[#F07167]">Ready ⚡</span>
+          </div>
+
+          <div id="console-output" class="p-4 font-mono text-xs min-h-[120px] max-h-48 overflow-y-auto space-y-2 bg-[#05161C]">
+            <div class="text-[#F8FAFC]/80">Hit <span class="text-[#00AFB9] font-bold">"Run Tests"</span> to check your code, or <span class="text-[#F07167] font-bold">"Submit &amp; Claim XP"</span> to level up!</div>
+          </div>
+
+          <!-- Action Buttons Bar -->
+          <div class="px-4 py-3 bg-[#0B2B36] border-t border-[#154759] flex items-center justify-between gap-3">
+            <div class="text-xs text-[#FED9B7]/60 hidden sm:block">
+              Auto-saved ✨
+            </div>
+            <div class="flex items-center gap-2.5 ml-auto">
+              <button onclick="runJavaTests(false)" class="px-4 py-2 rounded-full bg-[#154759] hover:bg-[#0081A7] border border-[#00AFB9]/40 text-[#F8FAFC] text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="play" class="w-3.5 h-3.5 text-[#00AFB9]"></i> Run Tests
+              </button>
+              <button onclick="runJavaTests(true)" class="px-5 py-2 rounded-full bg-[#F07167] hover:bg-[#e05b51] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition-all">
+                <i data-lucide="rocket" class="w-3.5 h-3.5"></i> Submit &amp; Claim XP
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: CONTEST (LIVE CLASS ARENA & PODIUM)                            -->
+  <!-- ===================================================================== -->
+  <main id="view-contest" class="tab-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    
+    <!-- Top Banner -->
+    <div class="rounded-3xl bg-gradient-to-r from-[#0081A7] via-[#00AFB9] to-[#F07167] p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#071E26]/30 backdrop-blur-sm border border-white/25 text-[#F8FAFC] text-xs font-extrabold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-[#F8FAFC] animate-ping"></span> Live Class Battle • CS204 Java Squad
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">CodeLoop Class Arena &amp; Live Leaderboard 🏆</h1>
+        <p class="text-sm text-[#F8FAFC]/95">Challenge your classmates right in class! Race through quick Java sprints, steal the #1 crown, and stack up bonus XP.</p>
+      </div>
+      <button onclick="openLiveContestModal('Lab 4: Loops & Arrays Sprint')" class="shrink-0 px-6 py-3.5 rounded-full bg-[#F8FAFC] text-[#0081A7] hover:bg-white font-extrabold text-sm flex items-center gap-2 shadow-lg transition-transform hover:scale-105">
+        <i data-lucide="zap" class="w-4 h-4 fill-[#F07167] text-[#F07167]"></i> Jump Into Live Sprint!
+      </button>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left Column (5 cols): Class Podium & Top Rankings -->
+      <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] p-6 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <span class="px-3.5 py-1 rounded-full bg-[#0081A7] text-[#F8FAFC] font-extrabold text-xs shadow-sm">
+            Top Coders • Section 01 🔥
+          </span>
+          <span class="text-xs font-bold text-[#0081A7] dark:text-[#00AFB9]">Live Sync</span>
+        </div>
+
+        <!-- Top 3 Podium Visual -->
+        <div id="podium-container" class="grid grid-cols-3 gap-2 sm:gap-3 items-end pt-6 pb-2 px-1 text-center">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+        <!-- Ranks 4 - 8 List -->
+        <div id="leaderboard-list" class="space-y-2.5 pt-2 border-t border-[#FED9B7] dark:border-[#154759]">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Right Column (7 cols): Active & Past Class Contests -->
+      <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#FED9B7] dark:border-[#154759] pb-4">
+          <div class="flex items-center gap-2">
+            <button onclick="filterContests('all')" id="contest-filter-all" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0081A7] text-white shadow-sm">All Battles</button>
+            <button onclick="filterContests('live')" id="contest-filter-live" class="px-4 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 hover:bg-[#FED9B7]/50 dark:hover:bg-[#154759]">Live &amp; Open</button>
+          </div>
+          <span class="text-xs font-bold text-[#F07167]">Semester 1 • 2026</span>
+        </div>
+
+        <div id="contests-list" class="space-y-3.5">
+          <!-- Contest Card 1: Live -->
+          <div class="contest-item group p-4 rounded-2xl border-2 border-[#F07167] bg-[#FED9B7]/35 dark:bg-[#071E26] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:scale-[1.01]">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-12 rounded-2xl bg-[#F07167] flex items-center justify-center text-white font-bold shadow-md shrink-0">
+                <i data-lucide="flame" class="w-6 h-6 fill-white"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-extrabold text-sm sm:text-base">Lab 4: Loops &amp; Arrays Sprint</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F07167] text-white">LIVE NOW</span>
+                </div>
+                <p class="text-xs opacity-75 mt-0.5">3 Fast Java Challenges • +150 XP Max • 28 Classmates Playing</p>
+              </div>
+            </div>
+            <button onclick="openLiveContestModal('Lab 4: Loops & Arrays Sprint')" class="px-5 py-2.5 rounded-full bg-[#F07167] hover:brightness-110 text-white font-extrabold text-xs whitespace-nowrap shadow-sm transition-all">
+              Play Live ⚡
+            </button>
+          </div>
+
+          <!-- Contest Card 2: Active Virtual -->
+          <div class="contest-item p-4 rounded-2xl border border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#071E26]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#00AFB9] transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-12 rounded-2xl bg-[#00AFB9] flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+                <i data-lucide="boxes" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-extrabold text-sm sm:text-base">OOP &amp; Inheritance Showdown</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]">Open</span>
+                </div>
+                <p class="text-xs opacity-70 mt-0.5">Classes, Constructors &amp; Polymorphism • +120 XP</p>
+              </div>
+            </div>
+            <button onclick="openLiveContestModal('OOP & Inheritance Showdown')" class="px-4 py-2 rounded-full bg-[#00AFB9]/20 hover:bg-[#00AFB9] text-[#0081A7] dark:text-[#00AFB9] hover:text-white text-xs font-extrabold whitespace-nowrap transition-colors">
+              Start Solo
+            </button>
+          </div>
+
+          <!-- Contest Card 3 -->
+          <div class="contest-item p-4 rounded-2xl border border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#071E26]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#0081A7] transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-12 rounded-2xl bg-[#0081A7] flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+                <i data-lucide="database" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base">Java Collections &amp; ArrayList Blitz</h3>
+                <p class="text-xs opacity-70 mt-0.5">Completed Last Friday • Avg Score: 84% • +100 XP</p>
+              </div>
+            </div>
+            <button onclick="openLiveContestModal('Java Collections & ArrayList Blitz')" class="px-4 py-2 rounded-full bg-[#0081A7]/15 hover:bg-[#0081A7] text-[#0081A7] dark:text-[#FED9B7] hover:text-white text-xs font-extrabold whitespace-nowrap transition-colors">
+              Replay
+            </button>
+          </div>
+
+          <!-- Contest Card 4 -->
+          <div class="contest-item p-4 rounded-2xl border border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#071E26]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#F07167] transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-12 rounded-2xl bg-[#FED9B7] flex items-center justify-center text-[#071E26] font-bold shadow-sm shrink-0">
+                <i data-lucide="shield-alert" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base">Exception Handling &amp; File I/O Cup</h3>
+                <p class="text-xs opacity-70 mt-0.5">Try-Catch, BufferedReader &amp; FileWriter • +100 XP</p>
+              </div>
+            </div>
+            <button onclick="openLiveContestModal('Exception Handling & File I/O Cup')" class="px-4 py-2 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] hover:bg-[#F07167] text-[#071E26] dark:text-[#F8FAFC] hover:text-white text-xs font-extrabold whitespace-nowrap transition-colors">
+              Replay
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: DISCUSS (AI JAVA TUTOR & CLASS Q&A ASSISTANT)                  -->
+  <!-- ===================================================================== -->
+  <main id="view-discuss" class="tab-view hidden max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7.5rem)] min-h-[540px]">
+      
+      <!-- Left Sidebar: Suggested Prompts & Recent Study Threads -->
+      <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] p-5 flex flex-col justify-between overflow-y-auto">
+        <div class="space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#0081A7] flex items-center justify-center text-[#F8FAFC] shadow-md">
+              <i data-lucide="bot" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-base">CodeLoop AI Tutor 🤖</h2>
+              <p class="text-xs text-[#0081A7] dark:text-[#00AFB9] font-semibold">Instant Java Hints &amp; Bug Squasher</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#F07167]">Tap a Quick Question ✨</span>
+            <div class="flex flex-col gap-2">
+              <button onclick="sendQuickPrompt('Explain Java Polymorphism with a simple real-world code example.')" class="text-left p-3.5 rounded-2xl text-xs bg-[#F8FAFC] dark:bg-[#071E26] hover:border-[#F07167] border border-[#FED9B7] dark:border-[#154759] transition-all">
+                <span class="font-extrabold text-[#F07167] block mb-0.5">OOP Concepts</span>
+                Explain Java Polymorphism with a simple code example
+              </button>
+              <button onclick="sendQuickPrompt('How do I fix a NullPointerException in Java?')" class="text-left p-3.5 rounded-2xl text-xs bg-[#F8FAFC] dark:bg-[#071E26] hover:border-[#00AFB9] border border-[#FED9B7] dark:border-[#154759] transition-all">
+                <span class="font-extrabold text-[#0081A7] dark:text-[#00AFB9] block mb-0.5">Debugging</span>
+                How do I fix a NullPointerException in Java?
+              </button>
+              <button onclick="sendQuickPrompt('What is the difference between ArrayList and LinkedList in Java?')" class="text-left p-3.5 rounded-2xl text-xs bg-[#F8FAFC] dark:bg-[#071E26] hover:border-[#0081A7] border border-[#FED9B7] dark:border-[#154759] transition-all">
+                <span class="font-extrabold text-[#0081A7] dark:text-[#FED9B7] block mb-0.5">Data Structures</span>
+                Difference between ArrayList and LinkedList
+              </button>
+              <button onclick="sendQuickPrompt('Show me how to read a text file using BufferedReader and try-with-resources.')" class="text-left p-3.5 rounded-2xl text-xs bg-[#F8FAFC] dark:bg-[#071E26] hover:border-[#F07167] border border-[#FED9B7] dark:border-[#154759] transition-all">
+                <span class="font-extrabold text-[#F07167] block mb-0.5">File I/O</span>
+                Read a file using BufferedReader &amp; try-with-resources
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 p-3.5 rounded-2xl bg-[#FED9B7]/45 dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs">
+          <strong class="text-[#F07167]">Pro Tip:</strong> Paste any confusing Java error right here—I'll explain it step by step!
+        </div>
+      </div>
+
+      <!-- Right Main Chat Area -->
+      <div class="lg:col-span-8 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] flex flex-col overflow-hidden">
+        <!-- Chat Header -->
+        <div class="px-5 py-3.5 border-b border-[#FED9B7] dark:border-[#154759] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00AFB9] animate-pulse"></span>
+            <span class="font-extrabold text-sm">Java Study Buddy Chat</span>
+          </div>
+          <button onclick="clearChat()" class="text-xs font-bold opacity-65 hover:text-[#F07167] transition-colors">Clear Chat</button>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="ai-chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4">
+          <!-- Initial AI Greeting -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-2xl bg-[#0081A7] text-[#F8FAFC] font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+            <div class="p-4 rounded-2xl rounded-tl-none bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-sm space-y-2 max-w-2xl">
+              <p>Hey <strong>Aiman</strong>! 🎉 Welcome to your <strong>CodeLoop AI Tutor</strong>.</p>
+              <p class="opacity-80">Stuck on Loops, Recursion, OOP Inheritance, or Java Streams? Drop your question or paste your code below!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <form onsubmit="handleChatSubmit(event)" class="p-3.5 border-t border-[#FED9B7] dark:border-[#154759] bg-[#F8FAFC] dark:bg-[#0B2B36] flex items-center gap-2.5">
+          <input id="ai-chat-input" type="text" placeholder="Ask any Java question or paste an error..." required
+            class="flex-1 px-4 py-2.5 rounded-full bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-sm focus:outline-none focus:border-[#0081A7] dark:focus:border-[#00AFB9]" />
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-white font-extrabold text-sm flex items-center gap-1.5 shadow-sm transition-all">
+            <span>Send</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: LECTURER DASHBOARD (MARKS, ANALYTICS & PROGRESS GRAPHS)        -->
+  <!-- ===================================================================== -->
+  <main id="view-lecturer" class="tab-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    
+    <!-- Header & Export Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-[#F07167]/15 text-[#F07167] border border-[#F07167]/30">LECTURER HUB ✨</span>
+          <span class="text-xs font-semibold opacity-70">CSC204 Object-Oriented Java Programming</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Class Marks &amp; Progress Tracker 📊</h1>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <select id="section-select" onchange="updateLecturerCharts()" class="px-4 py-2 rounded-full bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] text-xs font-bold focus:outline-none focus:border-[#0081A7]">
+          <option value="all">All Sections (32 Students)</option>
+          <option value="sec1">Lecture Group A (16 Students)</option>
+          <option value="sec2">Lecture Group B (16 Students)</option>
+        </select>
+        <button onclick="exportMarksCSV()" class="px-4 py-2 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all">
+          <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-5 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm">
+        <div class="flex items-center justify-between opacity-70 text-xs font-extrabold">
+          <span>CLASS AVERAGE</span>
+          <i data-lucide="award" class="w-4 h-4 text-[#0081A7]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-[#0081A7] dark:text-[#00AFB9]">81.4%</span>
+          <span class="text-xs font-bold text-[#00AFB9]">+4.8% ↑</span>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm">
+        <div class="flex items-center justify-between opacity-70 text-xs font-extrabold">
+          <span>QUESTS CLEARED</span>
+          <i data-lucide="check-circle" class="w-4 h-4 text-[#00AFB9]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-[#00AFB9]">76.2%</span>
+          <span class="text-xs opacity-65">62 / 81 avg</span>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm">
+        <div class="flex items-center justify-between opacity-70 text-xs font-extrabold">
+          <span>ARENA ACTIVITY</span>
+          <i data-lucide="trophy" class="w-4 h-4 text-[#F07167]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-[#F07167]">93.8%</span>
+          <span class="text-xs font-bold text-[#0081A7] dark:text-[#FED9B7]">30 / 32 active</span>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm">
+        <div class="flex items-center justify-between opacity-70 text-xs font-extrabold">
+          <span>EXTRA HELP NEEDED</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-[#F07167]"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-[#F07167]">2</span>
+          <span class="text-xs opacity-65">Below 60%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid: Performance Over Time + Topic Mastery -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Line Chart: Performance From Time to Time (Weeks 1 - 10) -->
+      <div class="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-base">Student Marks Progression (Week 1 – Week 10)</h2>
+            <p class="text-xs opacity-70">Tracks weekly lab assessment scores &amp; arena averages over time</p>
+          </div>
+          <span id="chart-focus-label" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]">Class Avg vs Selected</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="performanceTimeChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar Chart: Topic Mastery Breakdown -->
+      <div class="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm space-y-4">
+        <div>
+          <h2 class="font-extrabold text-base">Java Syllabus Mastery by Module</h2>
+          <p class="text-xs opacity-70">Average student score across core Java topics</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="topicMasteryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Marks & Individual Trajectory Table -->
+    <div class="rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-[#FED9B7] dark:border-[#154759] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-base">Student Marks &amp; Progress Roster</h2>
+          <p class="text-xs opacity-70">Click "Plot Graph" to view any student's weekly growth curve above</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-[#0081A7] absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" placeholder="Search student name or ID..." oninput="filterStudentRoster(this.value)"
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-full bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] focus:outline-none focus:border-[#0081A7]" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-[#FED9B7] dark:border-[#154759] bg-[#FED9B7]/35 dark:bg-[#071E26] text-[11px] font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9]">
+              <th class="py-3.5 px-4">Student</th>
+              <th class="py-3.5 px-4">Matric ID</th>
+              <th class="py-3.5 px-4">Basics &amp; Loops</th>
+              <th class="py-3.5 px-4">OOP &amp; Classes</th>
+              <th class="py-3.5 px-4">Data Structs &amp; I/O</th>
+              <th class="py-3.5 px-4">Arena XP</th>
+              <th class="py-3.5 px-4">Overall Mark</th>
+              <th class="py-3.5 px-4 text-right">Trajectory</th>
+            </tr>
+          </thead>
+          <tbody id="student-marks-tbody" class="divide-y divide-[#FED9B7]/60 dark:divide-[#154759]">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE CLASS CONTEST MODAL (TIMED SPRINT CHALLENGE)                     -->
+  <!-- ===================================================================== -->
+  <div id="contest-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#071E26]/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-[#F8FAFC] dark:bg-[#0B2B36] border-2 border-[#00AFB9] shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-[#0081A7] via-[#00AFB9] to-[#F07167] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="zap" class="w-5 h-5 text-[#F8FAFC] fill-[#F8FAFC]"></i>
+          <div>
+            <h3 id="modal-contest-title" class="font-extrabold text-sm sm:text-base">Lab 4: Loops &amp; Arrays Sprint</h3>
+            <p class="text-[11px] text-[#F8FAFC]/90">Speed + Accuracy awards bonus leaderboard XP!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="contest-timer" class="px-3.5 py-1 rounded-full bg-[#071E26]/35 text-[#F8FAFC] font-mono font-extrabold text-xs">02:00</span>
+          <button onclick="closeLiveContestModal()" class="text-white/80 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Question Body -->
+      <div id="contest-question-area" class="p-6 space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & CURRICULUM DATA                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. COMPLETE JAVA CURRICULUM EXTRACTED FROM USER'S SCREENSHOTS
+    const javaCurriculum = [
+      {
+        category: "Java Tutorial",
+        topics: [
+          {
+            id: "java-intro",
+            title: "Java Intro",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Java is a popular, platform-independent object-oriented language. Code is compiled into bytecode (.class) and runs on the Java Virtual Machine (JVM).",
+            syntax: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, CodeLoop!");\n  }\n}`,
+            desc: "Return the classic greeting message <code>\"Hello, Java!\"</code> from the <code>welcome()</code> method.",
+            examples: [{ input: "none", output: "\"Hello, Java!\"" }],
+            constraints: ["Must return a non-null String"],
+            starterCode: `public class Solution {\n    public static String welcome() {\n        // Return "Hello, Java!"\n        return "Hello, Java!";\n    }\n}`,
+            expectedKeyword: "Hello, Java!"
+          },
+          {
+            id: "java-get-started",
+            title: "Java Get Started",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Every Java file must contain a class name that matches the filename, and execution begins inside main(String[] args).",
+            syntax: `public class App {\n  public static void main(String[] args) {\n    System.out.println("JVM Ready");\n  }\n}`,
+            desc: "Complete the method <code>getJavaVersion()</code> to return <code>17</code> as an integer.",
+            examples: [{ input: "none", output: "17" }],
+            constraints: ["Return type must be int"],
+            starterCode: `public class Solution {\n    public static int getJavaVersion() {\n        // Return 17\n        return 17;\n    }\n}`,
+            expectedKeyword: "17"
+          },
+          {
+            id: "java-syntax",
+            title: "Java Syntax",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Java is case-sensitive: <code>MyClass</code> and <code>myclass</code> have different meanings. Every code statement must end with a semicolon <code>;</code>.",
+            syntax: `int x = 10;\nSystem.out.println(x); // Semicolon required`,
+            desc: "Fix the missing semicolon and return the sum of <code>a + b</code>.",
+            examples: [{ input: "a = 5, b = 7", output: "12" }],
+            constraints: ["-1000 <= a, b <= 1000"],
+            starterCode: `public class Solution {\n    public static int addNumbers(int a, int b) {\n        int sum = a + b;\n        return sum;\n    }\n}`,
+            expectedKeyword: "return"
+          },
+          {
+            id: "java-output",
+            title: "Java Output",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "<code>System.out.println()</code> prints text followed by a new line, whereas <code>System.out.print()</code> keeps the cursor on the same line.",
+            syntax: `System.out.print("Hello ");\nSystem.out.println("World!");`,
+            desc: "Format and return a single string combining <code>course</code> and <code>code</code> separated by a hyphen, e.g. <code>\"CSC204-Java\"</code>.",
+            examples: [{ input: "course = \"CSC204\", code = \"Java\"", output: "\"CSC204-Java\"" }],
+            constraints: ["1 <= course.length() <= 20"],
+            starterCode: `public class Solution {\n    public static String formatLabel(String course, String code) {\n        return course + "-" + code;\n    }\n}`,
+            expectedKeyword: "-"
+          },
+          {
+            id: "java-comments",
+            title: "Java Comments",
+            difficulty: "Easy",
+            points: 20,
+            solved: true,
+            notes: "Single-line comments start with <code>//</code>. Multi-line comments are wrapped between <code>/*</code> and <code>*/</code>.",
+            syntax: `// Single-line comment\n/* Multi-line\n   documentation comment */`,
+            desc: "Comment out the buggy line so that <code>calculateScore()</code> returns <code>100</code>.",
+            examples: [{ input: "none", output: "100" }],
+            constraints: ["Do not delete the return statement"],
+            starterCode: `public class Solution {\n    public static int calculateScore() {\n        int score = 100;\n        // score = 0;\n        return score;\n    }\n}`,
+            expectedKeyword: "100"
+          },
+          {
+            id: "java-variables",
+            title: "Java Variables",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Variables store data values. Declare them using <code>type variableName = value;</code>. Use <code>final</code> for read-only constants.",
+            syntax: `String studentName = "Aiman";\nfinal int MAX_MARKS = 100;`,
+            desc: "Declare a <code>final int</code> constant named <code>PASS_MARK</code> set to <code>50</code> and return whether <code>score >= PASS_MARK</code>.",
+            examples: [{ input: "score = 65", output: "true" }],
+            constraints: ["0 <= score <= 100"],
+            starterCode: `public class Solution {\n    public static boolean isPassed(int score) {\n        final int PASS_MARK = 50;\n        return score >= PASS_MARK;\n    }\n}`,
+            expectedKeyword: "PASS_MARK"
+          },
+          {
+            id: "java-data-types",
+            title: "Java Data Types",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Primitive types include <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>boolean</code>, and <code>char</code>.",
+            syntax: `double gpa = 3.85;\nchar grade = 'A';\nboolean active = true;`,
+            desc: "Calculate the average of three integer marks as a precise <code>double</code> value.",
+            examples: [{ input: "m1 = 80, m2 = 85, m3 = 90", output: "85.0" }],
+            constraints: ["Divide by 3.0 to avoid integer truncation"],
+            starterCode: `public class Solution {\n    public static double computeAverage(int m1, int m2, int m3) {\n        return (m1 + m2 + m3) / 3.0;\n    }\n}`,
+            expectedKeyword: "3.0"
+          },
+          {
+            id: "java-type-casting",
+            title: "Java Type Casting",
+            difficulty: "Easy",
+            points: 30,
+            solved: true,
+            notes: "Widening casting (<code>int</code> to <code>double</code>) happens automatically. Narrowing casting (<code>double</code> to <code>int</code>) requires explicit parentheses <code>(int)</code>.",
+            syntax: `double exact = 9.78;\nint truncated = (int) exact; // 9`,
+            desc: "Convert a <code>double</code> price into an integer dollar amount using explicit narrowing type casting.",
+            examples: [{ input: "price = 49.99", output: "49" }],
+            constraints: ["0.0 <= price <= 10000.0"],
+            starterCode: `public class Solution {\n    public static int getWholeDollars(double price) {\n        return (int) price;\n    }\n}`,
+            expectedKeyword: "(int)"
+          },
+          {
+            id: "java-operators",
+            title: "Java Operators",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Arithmetic operators include <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, and modulus <code>%</code> (remainder).",
+            syntax: `int remainder = 17 % 5; // 2`,
+            desc: "Return <code>true</code> if the given integer <code>n</code> is an even number using the modulus operator <code>%</code>.",
+            examples: [{ input: "n = 14", output: "true" }, { input: "n = 7", output: "false" }],
+            constraints: ["-10^5 <= n <= 10^5"],
+            starterCode: `public class Solution {\n    public static boolean isEven(int n) {\n        return n % 2 == 0;\n    }\n}`,
+            expectedKeyword: "%"
+          },
+          {
+            id: "java-strings",
+            title: "Java Strings",
+            difficulty: "Easy",
+            points: 30,
+            solved: true,
+            notes: "Strings are objects with built-in methods like <code>length()</code>, <code>toUpperCase()</code>, <code>indexOf()</code>, and <code>equals()</code>.",
+            syntax: `String txt = "CodeLoop";\nint len = txt.length(); // 8`,
+            desc: "Return the uppercase version of <code>input</code> trimmed of leading and trailing spaces.",
+            examples: [{ input: "input = \"  java  \"", output: "\"JAVA\"" }],
+            constraints: ["input is non-null"],
+            starterCode: `public class Solution {\n    public static String cleanCode(String input) {\n        return input.trim().toUpperCase();\n    }\n}`,
+            expectedKeyword: "toUpperCase"
+          },
+          {
+            id: "java-math",
+            title: "Java Math",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "The <code>java.lang.Math</code> class provides static methods like <code>Math.max(x,y)</code>, <code>Math.sqrt(x)</code>, and <code>Math.abs(x)</code>.",
+            syntax: `int highest = Math.max(42, 89); // 89`,
+            desc: "Return the Euclidean distance (hypotenuse) given sides <code>a</code> and <code>b</code> using <code>Math.sqrt()</code>.",
+            examples: [{ input: "a = 3, b = 4", output: "5.0" }],
+            constraints: ["a > 0, b > 0"],
+            starterCode: `public class Solution {\n    public static double hypotenuse(double a, double b) {\n        return Math.sqrt(a * a + b * b);\n    }\n}`,
+            expectedKeyword: "Math.sqrt"
+          },
+          {
+            id: "java-booleans",
+            title: "Java Booleans",
+            difficulty: "Easy",
+            points: 25,
+            solved: true,
+            notes: "Boolean expressions evaluate to <code>true</code> or <code>false</code> using comparison (<code>==</code>, <code>!=</code>, <code>&gt;</code>) and logical operators (<code>&&</code>, <code>||</code>, <code>!</code>).",
+            syntax: `boolean canGraduate = (credits >= 120) && (gpa >= 2.0);`,
+            desc: "Return <code>true</code> if a student is eligible for the Dean's List (<code>gpa >= 3.75</code> and <code>failedSubjects == 0</code>).",
+            examples: [{ input: "gpa = 3.85, failedSubjects = 0", output: "true" }],
+            constraints: ["0.0 <= gpa <= 4.0"],
+            starterCode: `public class Solution {\n    public static boolean isDeansList(double gpa, int failedSubjects) {\n        return gpa >= 3.75 && failedSubjects == 0;\n    }\n}`,
+            expectedKeyword: "&&"
+          },
+          {
+            id: "java-if-else",
+            title: "Java If...Else",
+            difficulty: "Easy",
+            points: 30,
+            solved: true,
+            notes: "Use <code>if</code>, <code>else if</code>, and <code>else</code> to execute conditional branches, or use the ternary operator <code>(cond) ? a : b</code>.",
+            syntax: `if (mark >= 80) return "A";\nelse if (mark >= 70) return "B";\nelse return "C";`,
+            desc: "Return <code>\"A\"</code> for marks &gt;= 80, <code>\"B\"</code> for marks &gt;= 65, <code>\"C\"</code> for marks &gt;= 50, and <code>\"F\"</code> otherwise.",
+            examples: [{ input: "mark = 84", output: "\"A\"" }],
+            constraints: ["0 <= mark <= 100"],
+            starterCode: `public class Solution {\n    public static String getGrade(int mark) {\n        if (mark >= 80) return "A";\n        if (mark >= 65) return "B";\n        if (mark >= 50) return "C";\n        return "F";\n    }\n}`,
+            expectedKeyword: "if"
+          },
+          {
+            id: "java-switch",
+            title: "Java Switch",
+            difficulty: "Easy",
+            points: 30,
+            solved: true,
+            notes: "A <code>switch</code> statement selects one of many code blocks to execute based on matching case values.",
+            syntax: `switch (day) {\n  case 1: return "Monday";\n  default: return "Weekend";\n}`,
+            desc: "Given a lab day number (1 to 5), return the weekday name (<code>\"Monday\"</code> to <code>\"Friday\"</code>), or <code>\"Invalid\"</code>.",
+            examples: [{ input: "day = 3", output: "\"Wednesday\"" }],
+            constraints: ["1 <= day <= 7"],
+            starterCode: `public class Solution {\n    public static String getLabDay(int day) {\n        switch (day) {\n            case 1: return "Monday";\n            case 2: return "Tuesday";\n            case 3: return "Wednesday";\n            case 4: return "Thursday";\n            case 5: return "Friday";\n            default: return "Invalid";\n        }\n    }\n}`,
+            expectedKeyword: "switch"
+          },
+          {
+            id: "java-while-loop",
+            title: "Java While Loop",
+            difficulty: "Easy",
+            points: 35,
+            solved: false,
+            notes: "The <code>while</code> loop executes a block of code as long as a specified condition remains <code>true</code>.",
+            syntax: `int i = 0;\nwhile (i < 5) {\n  i++;\n}`,
+            desc: "Count how many digits are in a positive integer <code>n</code> using a <code>while</code> loop (e.g., <code>4096</code> has 4 digits).",
+            examples: [{ input: "n = 4096", output: "4" }],
+            constraints: ["1 <= n <= 10^9"],
+            starterCode: `public class Solution {\n    public static int countDigits(int n) {\n        int count = 0;\n        while (n > 0) {\n            n /= 10;\n            count++;\n        }\n        return count;\n    }\n}`,
+            expectedKeyword: "while"
+          },
+          {
+            id: "java-for-loop",
+            title: "Java For Loop",
+            difficulty: "Easy",
+            points: 35,
+            solved: false,
+            notes: "When you know exactly how many times you want to loop through a block of code, use the <code>for</code> loop.",
+            syntax: `for (int i = 1; i <= n; i++) {\n  sum += i;\n}`,
+            desc: "Compute the sum of all multiples of 3 or 5 below <code>n</code> using a <code>for</code> loop.",
+            examples: [{ input: "n = 10", output: "23 (3 + 5 + 6 + 9)" }],
+            constraints: ["1 <= n <= 10000"],
+            starterCode: `public class Solution {\n    public static int sumMultiples(int n) {\n        int sum = 0;\n        for (int i = 1; i < n; i++) {\n            if (i % 3 == 0 || i % 5 == 0) {\n                sum += i;\n            }\n        }\n        return sum;\n    }\n}`,
+            expectedKeyword: "for"
+          },
+          {
+            id: "java-break-continue",
+            title: "Java Break/Continue",
+            difficulty: "Easy",
+            points: 35,
+            solved: false,
+            notes: "<code>break</code> exits a loop immediately, while <code>continue</code> skips the current iteration and jumps to the next one.",
+            syntax: `for (int x : nums) {\n  if (x < 0) continue;\n  if (x == 999) break;\n}`,
+            desc: "Sum all positive numbers in <code>nums</code>, skipping negatives with <code>continue</code> and stopping immediately if <code>0</code> is encountered.",
+            examples: [{ input: "nums = [5, -2, 10, 0, 50]", output: "15" }],
+            constraints: ["1 <= nums.length <= 100"],
+            starterCode: `public class Solution {\n    public static int sumUntilZero(int[] nums) {\n        int total = 0;\n        for (int num : nums) {\n            if (num == 0) break;\n            if (num < 0) continue;\n            total += num;\n        }\n        return total;\n    }\n}`,
+            expectedKeyword: "break"
+          },
+          {
+            id: "java-arrays",
+            title: "Java Arrays",
+            difficulty: "Medium",
+            points: 45,
+            solved: false,
+            notes: "Arrays store multiple values of the same type in a single fixed-size variable: <code>int[] scores = {90, 85, 78};</code>.",
+            syntax: `int max = arr[0];\nfor (int v : arr) max = Math.max(max, v);`,
+            desc: "Find and return the maximum mark in the student scores array <code>marks</code>.",
+            examples: [{ input: "marks = [72, 95, 88, 64]", output: "95" }],
+            constraints: ["1 <= marks.length <= 1000"],
+            starterCode: `public class Solution {\n    public static int findHighestMark(int[] marks) {\n        int max = marks[0];\n        for (int m : marks) {\n            if (m > max) max = m;\n        }\n        return max;\n    }\n}`,
+            expectedKeyword: "marks"
+          }
+        ]
+      },
+      {
+        category: "Java Methods",
+        topics: [
+          { id: "java-methods", title: "Java Methods", difficulty: "Easy", points: 30, solved: false, notes: "A method is a block of code that runs only when called. Use <code>static</code> methods to call them without creating an object.", syntax: `static void greet() {\n  System.out.println("Hi!");\n}`, desc: "Create a helper method <code>square(int x)</code> and return <code>x * x</code>.", examples: [{ input: "x = 6", output: "36" }], constraints: ["-1000 <= x <= 1000"], starterCode: `public class Solution {\n    public static int square(int x) {\n        return x * x;\n    }\n}`, expectedKeyword: "return" },
+          { id: "java-method-challenge", title: "Java Method Challenge", difficulty: "Medium", points: 45, solved: false, notes: "Combine helper methods to break complex problems into clean, reusable units.", syntax: `boolean valid = isValidLength(s) && hasDigit(s);`, desc: "Implement <code>isStrongPassword(String pwd)</code> returning <code>true</code> if length &gt;= 8 and contains at least one digit.", examples: [{ input: "pwd = \"Java2026\"", output: "true" }], constraints: ["1 <= pwd.length() <= 64"], starterCode: `public class Solution {\n    public static boolean isStrongPassword(String pwd) {\n        if (pwd.length() < 8) return false;\n        for (char c : pwd.toCharArray()) {\n            if (Character.isDigit(c)) return true;\n        }\n        return false;\n    }\n}`, expectedKeyword: "isDigit" },
+          { id: "java-method-params", title: "Java Method Parameters", difficulty: "Easy", points: 30, solved: false, notes: "Parameters act as variables inside methods. Primitive arguments are passed by value.", syntax: `static double finalPrice(double price, double taxRate) {\n  return price * (1 + taxRate);\n}`, desc: "Return the final weighted score given <code>labScore</code> (40%) and <code>examScore</code> (60%).", examples: [{ input: "labScore = 90, examScore = 80", output: "84.0" }], constraints: ["0 <= scores <= 100"], starterCode: `public class Solution {\n    public static double weightedGrade(double labScore, double examScore) {\n        return (labScore * 0.4) + (examScore * 0.6);\n    }\n}`, expectedKeyword: "0.4" },
+          { id: "java-method-overloading", title: "Java Method Overloading", difficulty: "Medium", points: 40, solved: false, notes: "With method overloading, multiple methods can have the same name with different parameter types or counts.", syntax: `int area(int side) { return side * side; }\nint area(int w, int h) { return w * h; }`, desc: "Overload <code>calculateArea</code> so one version accepts a circle radius (<code>double r</code>) and another accepts rectangle <code>(double w, double h)</code>.", examples: [{ input: "w = 4.0, h = 5.0", output: "20.0" }], constraints: ["r, w, h > 0"], starterCode: `public class Solution {\n    public static double calculateArea(double r) {\n        return Math.PI * r * r;\n    }\n    public static double calculateArea(double w, double h) {\n        return w * h;\n    }\n}`, expectedKeyword: "calculateArea" },
+          { id: "java-scope", title: "Java Scope", difficulty: "Easy", points: 30, solved: false, notes: "Variables declared inside a block <code>{ }</code> are only accessible within that block.", syntax: `if (true) {\n  int blockVar = 10;\n}`, desc: "Fix the variable scope issue so <code>result</code> is accessible after the <code>if</code> block.", examples: [{ input: "x = 12", output: "24" }], constraints: ["Return doubled value"], starterCode: `public class Solution {\n    public static int doubleValue(int x) {\n        int result = 0;\n        if (x > 0) {\n            result = x * 2;\n        }\n        return result;\n    }\n}`, expectedKeyword: "result" },
+          { id: "java-recursion", title: "Java Recursion", difficulty: "Medium", points: 50, solved: false, notes: "Recursion is the technique of making a function call itself until it reaches a base halting condition.", syntax: `int factorial(int n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}`, desc: "Compute the <code>n</code>-th Fibonacci number recursively where <code>fib(0) = 0</code> and <code>fib(1) = 1</code>.", examples: [{ input: "n = 6", output: "8" }], constraints: ["0 <= n <= 20"], starterCode: `public class Solution {\n    public static int fib(int n) {\n        if (n <= 1) return n;\n        return fib(n - 1) + fib(n - 2);\n    }\n}`, expectedKeyword: "fib" }
+        ]
+      },
+      {
+        category: "Java Classes",
+        topics: [
+          { id: "java-oop", title: "Java OOP", difficulty: "Easy", points: 35, solved: false, notes: "Object-Oriented Programming organizes software around objects (data + behavior) rather than functions alone. DRY = Don't Repeat Yourself.", syntax: `class Car {\n  String brand = "Proton";\n}`, desc: "Instantiate a <code>Student</code> object and return its default <code>university</code> field.", examples: [{ input: "none", output: "\"CodeLoop University\"" }], constraints: ["OOP Basics"], starterCode: `public class Solution {\n    static class Student {\n        String university = "CodeLoop University";\n    }\n    public static String getUni() {\n        Student s = new Student();\n        return s.university;\n    }\n}`, expectedKeyword: "new Student" },
+          { id: "java-classes-objects", title: "Java Classes/Objects", difficulty: "Easy", points: 35, solved: false, notes: "A Class is a blueprint; an Object is an instance created using the <code>new</code> keyword.", syntax: `Book b = new Book();`, desc: "Create two <code>Counter</code> instances and return the sum of their counts.", examples: [{ input: "c1.count = 3, c2.count = 7", output: "10" }], constraints: ["Use new keyword"], starterCode: `public class Solution {\n    static class Counter {\n        int count = 5;\n    }\n    public static int sumCounters() {\n        Counter c1 = new Counter();\n        Counter c2 = new Counter();\n        return c1.count + c2.count;\n    }\n}`, expectedKeyword: "new Counter" },
+          { id: "java-class-attributes", title: "Java Class Attributes", difficulty: "Easy", points: 35, solved: false, notes: "Attributes (fields) are variables within a class. Access them with dot syntax: <code>obj.attribute</code>.", syntax: `player.score = 1500;`, desc: "Update the <code>Player</code> object's <code>points</code> attribute by adding <code>bonus</code> and return the new total.", examples: [{ input: "initial = 100, bonus = 50", output: "150" }], constraints: ["bonus >= 0"], starterCode: `public class Solution {\n    static class Player {\n        int points = 100;\n    }\n    public static int awardBonus(int bonus) {\n        Player p = new Player();\n        p.points += bonus;\n        return p.points;\n    }\n}`, expectedKeyword: "p.points" },
+          { id: "java-class-methods", title: "Java Class Methods", difficulty: "Easy", points: 35, solved: false, notes: "Instance methods operate on a specific object instance, whereas <code>static</code> methods belong to the class itself.", syntax: `public void accelerate(int speed) { ... }`, desc: "Implement the instance method <code>deposit(double amount)</code> on <code>BankAccount</code> and return the updated balance.", examples: [{ input: "deposit(250.0)", output: "250.0" }], constraints: ["amount > 0"], starterCode: `public class Solution {\n    static class BankAccount {\n        double balance = 0;\n        void deposit(double amount) {\n            balance += amount;\n        }\n    }\n    public static double testDeposit(double amt) {\n        BankAccount acc = new BankAccount();\n        acc.deposit(amt);\n        return acc.balance;\n    }\n}`, expectedKeyword: "deposit" },
+          { id: "java-class-challenge", title: "Java Class Challenge", difficulty: "Medium", points: 50, solved: false, notes: "Combine attributes, constructors, and methods into a cohesive domain model.", syntax: `Rectangle r = new Rectangle(5, 4);\nint p = r.perimeter();`, desc: "Build a <code>Rectangle</code> class with <code>width</code> and <code>height</code> and a method <code>getPerimeter()</code>.", examples: [{ input: "w = 5, h = 3", output: "16" }], constraints: ["w > 0, h > 0"], starterCode: `public class Solution {\n    static class Rectangle {\n        int width, height;\n        Rectangle(int w, int h) { width = w; height = h; }\n        int getPerimeter() { return 2 * (width + height); }\n    }\n    public static int run(int w, int h) {\n        return new Rectangle(w, h).getPerimeter();\n    }\n}`, expectedKeyword: "getPerimeter" },
+          { id: "java-constructors", title: "Java Constructors", difficulty: "Easy", points: 35, solved: false, notes: "A constructor is a special method called automatically when an object is instantiated. It has the exact same name as the class and no return type.", syntax: `public Student(String name) {\n  this.name = name;\n}`, desc: "Complete the parameterized constructor for <code>Course</code> so it initializes <code>title</code> and <code>credits</code>.", examples: [{ input: "\"Java OOP\", 4", output: "\"Java OOP (4 cr)\"" }], constraints: ["credits >= 1"], starterCode: `public class Solution {\n    static class Course {\n        String title;\n        int credits;\n        Course(String title, int credits) {\n            this.title = title;\n            this.credits = credits;\n        }\n    }\n    public static String info(String t, int c) {\n        Course course = new Course(t, c);\n        return course.title + " (" + course.credits + " cr)";\n    }\n}`, expectedKeyword: "Course(" },
+          { id: "java-this-keyword", title: "Java this Keyword", difficulty: "Easy", points: 35, solved: false, notes: "The <code>this</code> keyword refers to the current object instance inside a method or constructor, resolving parameter shadowing.", syntax: `this.id = id;`, desc: "Use <code>this</code> inside <code>setId(int id)</code> so the field <code>id</code> is properly updated instead of shadowing itself.", examples: [{ input: "id = 202601", output: "202601" }], constraints: ["Use this.id"], starterCode: `public class Solution {\n    static class Account {\n        int id;\n        void setId(int id) {\n            this.id = id;\n        }\n    }\n    public static int verify(int newId) {\n        Account a = new Account();\n        a.setId(newId);\n        return a.id;\n    }\n}`, expectedKeyword: "this.id" },
+          { id: "java-modifiers", title: "Java Modifiers", difficulty: "Easy", points: 35, solved: false, notes: "Access modifiers (<code>public</code>, <code>private</code>, <code>protected</code>) control visibility; non-access modifiers include <code>final</code>, <code>static</code>, and <code>abstract</code>.", syntax: `private String secretKey;`, desc: "Expose a <code>private</code> field <code>pin</code> safely using a <code>public</code> getter method <code>getPin()</code>.", examples: [{ input: "pin = 1234", output: "1234" }], constraints: ["Field must remain private"], starterCode: `public class Solution {\n    static class Vault {\n        private int pin = 1234;\n        public int getPin() {\n            return pin;\n        }\n    }\n    public static int readPin() {\n        return new Vault().getPin();\n    }\n}`, expectedKeyword: "private" },
+          { id: "java-encapsulation", title: "Java Encapsulation", difficulty: "Medium", points: 45, solved: false, notes: "Encapsulation hides sensitive data inside classes by declaring fields <code>private</code> and providing validated <code>public</code> getters and setters.", syntax: `public void setAge(int age) {\n  if (age >= 0) this.age = age;\n}`, desc: "Implement <code>setMark(int m)</code> so it only updates the private <code>mark</code> if <code>0 <= m <= 100</code>.", examples: [{ input: "setMark(92) then setMark(150)", output: "92" }], constraints: ["Reject out-of-range marks"], starterCode: `public class Solution {\n    static class GradeBook {\n        private int mark = 0;\n        public void setMark(int m) {\n            if (m >= 0 && m <= 100) {\n                this.mark = m;\n            }\n        }\n        public int getMark() { return mark; }\n    }\n}`, expectedKeyword: "getMark" },
+          { id: "java-packages-api", title: "Java Packages / API", difficulty: "Easy", points: 30, solved: false, notes: "Packages group related classes. Use <code>import java.util.*;</code> to access built-in Java API classes like <code>Scanner</code> and <code>ArrayList</code>.", syntax: `import java.util.Arrays;`, desc: "Use <code>java.util.Arrays.sort()</code> to sort an integer array in ascending order and return its first element.", examples: [{ input: "[40, 10, 30]", output: "10" }], constraints: ["arr.length >= 1"], starterCode: `import java.util.Arrays;\n\npublic class Solution {\n    public static int minElement(int[] arr) {\n        Arrays.sort(arr);\n        return arr[0];\n    }\n}`, expectedKeyword: "Arrays.sort" },
+          { id: "java-inheritance", title: "Java Inheritance", difficulty: "Medium", points: 45, solved: false, notes: "Use the <code>extends</code> keyword to inherit attributes and methods from a superclass (parent) into a subclass (child).", syntax: `class Dog extends Animal {\n  void bark() { ... }\n}`, desc: "Make <code>Laptop</code> extend <code>Device</code> and return <code>\"Powered On: \" + brand</code>.", examples: [{ input: "brand = \"Dell\"", output: "\"Powered On: Dell\"" }], constraints: ["Must use extends"], starterCode: `public class Solution {\n    static class Device {\n        String brand = "Dell";\n    }\n    static class Laptop extends Device {\n        String boot() {\n            return "Powered On: " + brand;\n        }\n    }\n    public static String test() {\n        return new Laptop().boot();\n    }\n}`, expectedKeyword: "extends" },
+          { id: "java-polymorphism", title: "Java Polymorphism", difficulty: "Medium", points: 50, solved: false, notes: "Polymorphism allows subclasses to override superclass methods so the same method call behaves differently depending on the runtime object.", syntax: `@Override\npublic String sound() { return "Meow"; }`, desc: "Override <code>speak()</code> in <code>Cat</code> and <code>Dog</code> so polymorphic calls return distinct sounds.", examples: [{ input: "Animal a = new Dog(); a.speak()", output: "\"Woof\"" }], constraints: ["Use @Override"], starterCode: `public class Solution {\n    static class Animal {\n        String speak() { return "..."; }\n    }\n    static class Dog extends Animal {\n        @Override\n        String speak() { return "Woof"; }\n    }\n    public static String makeSound() {\n        Animal a = new Dog();\n        return a.speak();\n    }\n}`, expectedKeyword: "@Override" },
+          { id: "java-super-keyword", title: "Java super Keyword", difficulty: "Medium", points: 45, solved: false, notes: "The <code>super</code> keyword refers to the parent class and is used to call parent constructors <code>super(...)</code> or overridden methods.", syntax: `super(name);`, desc: "Call <code>super(name)</code> inside the <code>Manager</code> constructor to initialize the inherited <code>Employee</code> name.", examples: [{ input: "name = \"Dr. Sarah\"", output: "\"Manager: Dr. Sarah\"" }], constraints: ["Use super(name)"], starterCode: `public class Solution {\n    static class Employee {\n        String name;\n        Employee(String name) { this.name = name; }\n    }\n    static class Manager extends Employee {\n        Manager(String name) {\n            super(name);\n        }\n    }\n    public static String getTitle(String n) {\n        return "Manager: " + new Manager(n).name;\n    }\n}`, expectedKeyword: "super(" },
+          { id: "java-inner-classes", title: "Java Inner Classes", difficulty: "Medium", points: 45, solved: false, notes: "Java allows nesting a class within another class to logically group helper structures.", syntax: `Outer.Inner obj = outer.new Inner();`, desc: "Access the inner class <code>Engine</code> inside <code>Car</code> to return its <code>horsepower</code>.", examples: [{ input: "horsepower = 180", output: "180" }], constraints: ["Nested class structure"], starterCode: `public class Solution {\n    static class Car {\n        class Engine {\n            int horsepower = 180;\n        }\n    }\n    public static int getHP() {\n        Car c = new Car();\n        Car.Engine e = c.new Engine();\n        return e.horsepower;\n    }\n}`, expectedKeyword: "Engine" },
+          { id: "java-abstraction", title: "Java Abstraction", difficulty: "Medium", points: 50, solved: false, notes: "An <code>abstract</code> class cannot be instantiated directly and may contain <code>abstract</code> methods that subclasses must implement.", syntax: `abstract class Shape {\n  abstract double area();\n}`, desc: "Implement the abstract method <code>area()</code> inside <code>Circle</code>.", examples: [{ input: "radius = 2.0", output: "12.566..." }], constraints: ["Extend abstract Shape"], starterCode: `public class Solution {\n    abstract static class Shape {\n        abstract double area();\n    }\n    static class Circle extends Shape {\n        double r;\n        Circle(double r) { this.r = r; }\n        @Override\n        double area() { return Math.PI * r * r; }\n    }\n}`, expectedKeyword: "abstract" },
+          { id: "java-interface", title: "Java Interface", difficulty: "Medium", points: 50, solved: false, notes: "An <code>interface</code> is a completely abstract contract implemented by classes using the <code>implements</code> keyword.", syntax: `class CreditCard implements Payable {\n  public boolean pay(double amt) { return true; }\n}`, desc: "Implement the <code>Gradable</code> interface in <code>LabQuiz</code> to return <code>score >= 50</code>.", examples: [{ input: "score = 78", output: "true" }], constraints: ["Use implements Gradable"], starterCode: `public class Solution {\n    interface Gradable {\n        boolean isPassed();\n    }\n    static class LabQuiz implements Gradable {\n        int score;\n        LabQuiz(int score) { this.score = score; }\n        public boolean isPassed() { return score >= 50; }\n    }\n}`, expectedKeyword: "implements" },
+          { id: "java-anonymous", title: "Java Anonymous", difficulty: "Hard", points: 60, solved: false, notes: "Anonymous inner classes let you declare and instantiate a class at the same time—ideal for one-off event listeners or comparators.", syntax: `Runnable r = new Runnable() {\n  public void run() { ... }\n};`, desc: "Create an anonymous implementation of <code>Greeter</code> that returns <code>\"Hi from Anonymous!\"</code>.", examples: [{ input: "none", output: "\"Hi from Anonymous!\"" }], constraints: ["Anonymous class syntax"], starterCode: `public class Solution {\n    interface Greeter { String sayHi(); }\n    public static String execute() {\n        Greeter g = new Greeter() {\n            public String sayHi() { return "Hi from Anonymous!"; }\n        };\n        return g.sayHi();\n    }\n}`, expectedKeyword: "new Greeter()" },
+          { id: "java-oop-visuals", title: "Java OOP Visuals", difficulty: "Easy", points: 30, solved: false, notes: "UML Class Diagrams represent classes with three compartments: Class Name, Attributes (- private, + public), and Methods.", syntax: `+ getBalance(): double`, desc: "Translate the UML spec <code>+ isActive(): boolean</code> into a working Java method.", examples: [{ input: "active = true", output: "true" }], constraints: ["Public visibility"], starterCode: `public class Solution {\n    private boolean active = true;\n    public boolean isActive() {\n        return active;\n    }\n}`, expectedKeyword: "public boolean" },
+          { id: "java-enum", title: "Java Enum", difficulty: "Easy", points: 35, solved: false, notes: "An <code>enum</code> is a special class representing a fixed group of constants (like <code>EASY</code>, <code>MEDIUM</code>, <code>HARD</code>).", syntax: `enum Level { EASY, MEDIUM, HARD }`, desc: "Return the bonus points associated with a contest <code>Difficulty</code> enum.", examples: [{ input: "Difficulty.HARD", output: "100" }], constraints: ["Use enum switch"], starterCode: `public class Solution {\n    enum Difficulty { EASY, MEDIUM, HARD }\n    public static int getBonus(Difficulty d) {\n        switch (d) {\n            case EASY: return 25;\n            case MEDIUM: return 50;\n            case HARD: return 100;\n            default: return 0;\n        }\n    }\n}`, expectedKeyword: "enum" },
+          { id: "java-user-input", title: "Java User Input", difficulty: "Easy", points: 30, solved: false, notes: "The <code>Scanner</code> class from <code>java.util.Scanner</code> reads user input from <code>System.in</code> using <code>nextLine()</code> and <code>nextInt()</code>.", syntax: `Scanner sc = new Scanner(System.in);\nString line = sc.nextLine();`, desc: "Parse an integer token from a simulated <code>Scanner(String)</code> input stream.", examples: [{ input: "\"42\"", output: "42" }], constraints: ["Use Scanner.nextInt()"], starterCode: `import java.util.Scanner;\n\npublic class Solution {\n    public static int readNumber(String input) {\n        Scanner sc = new Scanner(input);\n        return sc.nextInt();\n    }\n}`, expectedKeyword: "Scanner" },
+          { id: "java-date", title: "Java Date", difficulty: "Easy", points: 35, solved: false, notes: "Java's modern <code>java.time</code> package provides <code>LocalDate</code>, <code>LocalTime</code>, and <code>DateTimeFormatter</code>.", syntax: `LocalDate today = LocalDate.now();`, desc: "Return the year component of a given ISO date string (e.g. <code>\"2026-12-07\"</code>) using <code>LocalDate.parse()</code>.", examples: [{ input: "\"2026-12-07\"", output: "2026" }], constraints: ["ISO-8601 date format"], starterCode: `import java.time.LocalDate;\n\npublic class Solution {\n    public static int extractYear(String isoDate) {\n        return LocalDate.parse(isoDate).getYear();\n    }\n}`, expectedKeyword: "LocalDate" }
+        ]
+      },
+      {
+        category: "Java Errors",
+        topics: [
+          { id: "java-errors", title: "Java Errors", difficulty: "Easy", points: 30, solved: false, notes: "Compile-time errors (syntax/type mismatches) prevent compilation, while runtime errors (exceptions) occur during execution.", syntax: `// Compile error: int x = "hello";`, desc: "Fix the type mismatch error so <code>total</code> stores the integer value <code>50</code>.", examples: [{ input: "none", output: "50" }], constraints: ["Must compile cleanly"], starterCode: `public class Solution {\n    public static int fixType() {\n        int total = 50;\n        return total;\n    }\n}`, expectedKeyword: "int total" },
+          { id: "java-debugging", title: "Java Debugging", difficulty: "Easy", points: 35, solved: false, notes: "Logical bugs compile without errors but produce wrong outputs. Trace loop boundaries and off-by-one conditions carefully.", syntax: `// Off-by-one: i < arr.length (not <=)`, desc: "Fix the off-by-one <code>ArrayIndexOutOfBoundsException</code> in the loop condition.", examples: [{ input: "[10, 20, 30]", output: "60" }], constraints: ["Avoid index out of bounds"], starterCode: `public class Solution {\n    public static int sumArray(int[] arr) {\n        int sum = 0;\n        for (int i = 0; i < arr.length; i++) {\n            sum += arr[i];\n        }\n        return sum;\n    }\n}`, expectedKeyword: "i < arr.length" },
+          { id: "java-exceptions", title: "Java Exceptions", difficulty: "Medium", points: 45, solved: false, notes: "Use <code>try</code> and <code>catch</code> blocks to gracefully handle runtime exceptions like <code>ArithmeticException</code>.", syntax: `try {\n  return a / b;\n} catch (ArithmeticException e) {\n  return -1;\n}`, desc: "Safely divide <code>a / b</code>, catching <code>ArithmeticException</code> when <code>b == 0</code> and returning <code>-1</code>.", examples: [{ input: "a = 10, b = 0", output: "-1" }], constraints: ["Must use try-catch"], starterCode: `public class Solution {\n    public static int safeDivide(int a, int b) {\n        try {\n            return a / b;\n        } catch (ArithmeticException e) {\n            return -1;\n        }\n    }\n}`, expectedKeyword: "catch" },
+          { id: "java-multiple-exceptions", title: "Java Multiple Exceptions", difficulty: "Medium", points: 50, solved: false, notes: "Catch multiple exception types either with sequential <code>catch</code> blocks or a multi-catch pipe <code>catch (IOException | NumberFormatException e)</code>.", syntax: `catch (NumberFormatException | NullPointerException e)`, desc: "Parse an integer string safely, returning <code>0</code> if either <code>NumberFormatException</code> or <code>NullPointerException</code> occurs.", examples: [{ input: "\"abc\"", output: "0" }], constraints: ["Handle invalid strings and null"], starterCode: `public class Solution {\n    public static int parseSafe(String s) {\n        try {\n            if (s == null) throw new NullPointerException();\n            return Integer.parseInt(s);\n        } catch (NumberFormatException | NullPointerException e) {\n            return 0;\n        }\n    }\n}`, expectedKeyword: "NumberFormatException" },
+          { id: "java-try-with-resources", title: "Java try-with-resources", difficulty: "Medium", points: 50, solved: false, notes: "<code>try (Resource r = ...)</code> automatically closes any <code>AutoCloseable</code> stream or scanner when the block exits.", syntax: `try (Scanner sc = new Scanner(src)) {\n  return sc.next();\n}`, desc: "Use <code>try-with-resources</code> with a <code>Scanner</code> to safely read the first word without resource leaks.", examples: [{ input: "\"CodeLoop Java\"", output: "\"CodeLoop\"" }], constraints: ["Use try (...) syntax"], starterCode: `import java.util.Scanner;\n\npublic class Solution {\n    public static String firstWord(String text) {\n        try (Scanner sc = new Scanner(text)) {\n            return sc.hasNext() ? sc.next() : "";\n        }\n    }\n}`, expectedKeyword: "try (" }
+        ]
+      },
+      {
+        category: "Java Problem Solving",
+        topics: [
+          { id: "java-problem-solving", title: "Java Problem Solving", difficulty: "Medium", points: 50, solved: false, notes: "Break down algorithmic challenges into: 1) Understand inputs/outputs, 2) Identify edge cases, 3) Optimize time & space complexity.", syntax: `// Two-pointer palindrome check`, desc: "Determine whether a given string <code>s</code> is a palindrome (ignoring case).", examples: [{ input: "\"Radar\"", output: "true" }], constraints: ["1 <= s.length() <= 1000"], starterCode: `public class Solution {\n    public static boolean isPalindrome(String s) {\n        String clean = s.toLowerCase();\n        int l = 0, r = clean.length() - 1;\n        while (l < r) {\n            if (clean.charAt(l++) != clean.charAt(r--)) return false;\n        }\n        return true;\n    }\n}`, expectedKeyword: "charAt" },
+          { id: "java-build-logic", title: "Java Build the Logic", difficulty: "Medium", points: 50, solved: false, notes: "Use frequency counting or hash lookups to reduce O(n²) nested loops into O(n) linear scans.", syntax: `Set<Integer> seen = new HashSet<>();`, desc: "Return <code>true</code> if any integer appears at least twice in the array <code>nums</code>.", examples: [{ input: "[1, 2, 3, 1]", output: "true" }], constraints: ["1 <= nums.length <= 10^4"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static boolean containsDuplicate(int[] nums) {\n        Set<Integer> seen = new HashSet<>();\n        for (int n : nums) {\n            if (!seen.add(n)) return true;\n        }\n        return false;\n    }\n}`, expectedKeyword: "HashSet" },
+          { id: "java-test-cases", title: "Java Test Cases", difficulty: "Easy", points: 35, solved: false, notes: "Always test boundary edge cases: empty arrays, zero values, negative numbers, and maximum bounds.", syntax: `if (arr == null || arr.length == 0) return 0;`, desc: "Safely return the average of <code>nums</code>, returning <code>0.0</code> if the array is empty or null.", examples: [{ input: "[]", output: "0.0" }], constraints: ["Handle empty/null edge cases"], starterCode: `public class Solution {\n    public static double safeAverage(int[] nums) {\n        if (nums == null || nums.length == 0) return 0.0;\n        double sum = 0;\n        for (int n : nums) sum += n;\n        return sum / nums.length;\n    }\n}`, expectedKeyword: "length == 0" }
+        ]
+      },
+      {
+        category: "Java Projects",
+        topics: [
+          { id: "java-projects", title: "Java Projects", difficulty: "Hard", points: 75, solved: false, notes: "Capstone mini-projects combine OOP classes, collections, and validation into real-world applications like a Student Grade Manager.", syntax: `class GradeManager { List<Student> roster; }`, desc: "Implement <code>calculateGPA(int[] marks)</code> converting each mark (&gt;=80: 4.0, &gt;=70: 3.0, &gt;=60: 2.0, else 0.0) into an overall GPA.", examples: [{ input: "[85, 75, 90]", output: "3.67" }], constraints: ["1 <= marks.length <= 10"], starterCode: `public class Solution {\n    public static double calculateGPA(int[] marks) {\n        double totalPoints = 0;\n        for (int m : marks) {\n            if (m >= 80) totalPoints += 4.0;\n            else if (m >= 70) totalPoints += 3.0;\n            else if (m >= 60) totalPoints += 2.0;\n        }\n        return Math.round((totalPoints / marks.length) * 100.0) / 100.0;\n    }\n}`, expectedKeyword: "totalPoints" }
+        ]
+      },
+      {
+        category: "Java File Handling",
+        topics: [
+          { id: "java-files", title: "Java Files", difficulty: "Easy", points: 35, solved: false, notes: "The <code>java.io.File</code> class represents file and directory pathnames with methods like <code>exists()</code>, <code>getName()</code>, and <code>length()</code>.", syntax: `File f = new File("marks.txt");`, desc: "Return the file extension (e.g. <code>\"java\"</code>) from a <code>File</code> object's name.", examples: [{ input: "new File(\"Main.java\")", output: "\"java\"" }], constraints: ["Filename contains a dot"], starterCode: `import java.io.File;\n\npublic class Solution {\n    public static String getExtension(File file) {\n        String name = file.getName();\n        int idx = name.lastIndexOf('.');\n        return idx > 0 ? name.substring(idx + 1) : "";\n    }\n}`, expectedKeyword: "getName" },
+          { id: "java-create-files", title: "Java Create Files", difficulty: "Easy", points: 35, solved: false, notes: "Use <code>file.createNewFile()</code> inside a <code>try-catch</code> block for <code>IOException</code> to create an empty file.", syntax: `boolean created = myFile.createNewFile();`, desc: "Wrap file creation safely and return <code>true</code> if created or already existing.", examples: [{ input: "\"report.txt\"", output: "true" }], constraints: ["Handle IOException"], starterCode: `import java.io.File;\nimport java.io.IOException;\n\npublic class Solution {\n    public static boolean ensureFile(String path) {\n        try {\n            File f = new File(path);\n            return f.exists() || f.createNewFile();\n        } catch (IOException e) {\n            return false;\n        }\n    }\n}`, expectedKeyword: "createNewFile" },
+          { id: "java-write-files", title: "Java Write Files", difficulty: "Medium", points: 45, solved: false, notes: "<code>FileWriter</code> writes character data to files. Always close the writer (or use try-with-resources) so buffers flush to disk.", syntax: `try (FileWriter fw = new FileWriter("out.txt")) {\n  fw.write("Saved!");\n}`, desc: "Format a CSV row string <code>name + \",\" + score</code> ready to be written via <code>FileWriter</code>.", examples: [{ input: "\"Aiman\", 95", output: "\"Aiman,95\"" }], constraints: ["Valid CSV format"], starterCode: `public class Solution {\n    public static String formatCsvLine(String name, int score) {\n        return name + "," + score;\n    }\n}`, expectedKeyword: "," },
+          { id: "java-read-files", title: "Java Read Files", difficulty: "Medium", points: 45, solved: false, notes: "Combine <code>File</code> with <code>Scanner</code> to read lines sequentially using <code>while (reader.hasNextLine())</code>.", syntax: `while (sc.hasNextLine()) lines++;`, desc: "Count the total number of non-empty lines in a simulated file content string.", examples: [{ input: "\"Line 1\\n\\nLine 2\"", output: "2" }], constraints: ["Ignore blank lines"], starterCode: `import java.util.Scanner;\n\npublic class Solution {\n    public static int countNonEmptyLines(String fileData) {\n        int count = 0;\n        try (Scanner sc = new Scanner(fileData)) {\n            while (sc.hasNextLine()) {\n                if (!sc.nextLine().trim().isEmpty()) count++;\n            }\n        }\n        return count;\n    }\n}`, expectedKeyword: "hasNextLine" },
+          { id: "java-delete-files", title: "Java Delete Files", difficulty: "Easy", points: 35, solved: false, notes: "Call <code>file.delete()</code> to remove a file from the filesystem; it returns <code>true</code> if deletion succeeded.", syntax: `if (f.exists()) f.delete();`, desc: "Safely check if a <code>File</code> exists before calling <code>delete()</code>.", examples: [{ input: "tempFile", output: "true" }], constraints: ["Check exists() first"], starterCode: `import java.io.File;\n\npublic class Solution {\n    public static boolean safeDelete(File f) {\n        if (f != null && f.exists()) {\n            return f.delete();\n        }\n        return false;\n    }\n}`, expectedKeyword: "delete()" }
+        ]
+      },
+      {
+        category: "Java I/O Streams",
+        topics: [
+          { id: "java-io-streams", title: "Java I/O Streams", difficulty: "Medium", points: 45, solved: false, notes: "Java I/O separates Byte Streams (<code>InputStream</code>/<code>OutputStream</code>) for binary data and Character Streams (<code>Reader</code>/<code>Writer</code>) for text.", syntax: `ByteArrayInputStream in = new ByteArrayInputStream(bytes);`, desc: "Read all bytes from a <code>ByteArrayInputStream</code> and return the byte count.", examples: [{ input: "byte[]{1, 2, 3, 4}", output: "4" }], constraints: ["Use InputStream.read()"], starterCode: `import java.io.*;\n\npublic class Solution {\n    public static int countBytes(byte[] data) throws IOException {\n        int count = 0;\n        try (InputStream in = new ByteArrayInputStream(data)) {\n            while (in.read() != -1) count++;\n        }\n        return count;\n    }\n}`, expectedKeyword: "InputStream" },
+          { id: "java-file-input-stream", title: "Java FileInputStream", difficulty: "Medium", points: 45, solved: false, notes: "<code>FileInputStream</code> reads raw bytes (images, PDFs, binary files) from a file.", syntax: `try (FileInputStream fis = new FileInputStream("data.bin"))`, desc: "Verify if a byte stream starts with the Java class magic header <code>0xCA</code>.", examples: [{ input: "firstByte = 0xCA", output: "true" }], constraints: ["Unsigned byte check"], starterCode: `public class Solution {\n    public static boolean isJavaBytecode(int firstByte) {\n        return (firstByte & 0xFF) == 0xCA;\n    }\n}`, expectedKeyword: "0xCA" },
+          { id: "java-file-output-stream", title: "Java FileOutputStream", difficulty: "Medium", points: 45, solved: false, notes: "<code>FileOutputStream</code> writes raw bytes to a destination file. Pass <code>true</code> as the second constructor argument to append.", syntax: `new FileOutputStream("log.bin", true)`, desc: "Convert a text message into UTF-8 bytes using <code>getBytes()</code> ready for <code>FileOutputStream</code>.", examples: [{ input: "\"OK\"", output: "byte[]{79, 75}" }], constraints: ["Return byte[]"], starterCode: `import java.nio.charset.StandardCharsets;\n\npublic class Solution {\n    public static byte[] toUtf8Bytes(String msg) {\n        return msg.getBytes(StandardCharsets.UTF_8);\n    }\n}`, expectedKeyword: "getBytes" },
+          { id: "java-buffered-reader", title: "Java BufferedReader", difficulty: "Medium", points: 50, solved: false, notes: "<code>BufferedReader</code> buffers characters for fast, efficient line-by-line reading via <code>readLine()</code>.", syntax: `BufferedReader br = new BufferedReader(new StringReader(src));`, desc: "Use <code>BufferedReader</code> to read and concatenate all lines from a <code>Reader</code>.", examples: [{ input: "\"Hello\\nJava\"", output: "\"Hello Java\"" }], constraints: ["Use BufferedReader"], starterCode: `import java.io.*;\n\npublic class Solution {\n    public static String joinLines(Reader reader) throws IOException {\n        StringBuilder sb = new StringBuilder();\n        try (BufferedReader br = new BufferedReader(reader)) {\n            String line;\n            while ((line = br.readLine()) != null) {\n                if (sb.length() > 0) sb.append(" ");\n                sb.append(line);\n            }\n        }\n        return sb.toString();\n    }\n}`, expectedKeyword: "BufferedReader" },
+          { id: "java-buffered-writer", title: "Java BufferedWriter", difficulty: "Medium", points: 50, solved: false, notes: "<code>BufferedWriter</code> minimizes disk I/O calls by buffering characters and providing <code>newLine()</code>.", syntax: `bw.write("Record 1");\nbw.newLine();`, desc: "Write an array of student names into a <code>StringWriter</code> wrapped in a <code>BufferedWriter</code>.", examples: [{ input: "[\"Ali\", \"Siti\"]", output: "\"Ali\\nSiti\\n\"" }], constraints: ["Use BufferedWriter"], starterCode: `import java.io.*;\n\npublic class Solution {\n    public static String writeLines(String[] names) throws IOException {\n        StringWriter sw = new StringWriter();\n        try (BufferedWriter bw = new BufferedWriter(sw)) {\n            for (String n : names) {\n                bw.write(n);\n                bw.newLine();\n            }\n        }\n        return sw.toString();\n    }\n}`, expectedKeyword: "BufferedWriter" }
+        ]
+      },
+      {
+        category: "Java Data Structures",
+        topics: [
+          { id: "java-data-structures", title: "Java Data Structures", difficulty: "Easy", points: 35, solved: false, notes: "Choosing the right structure matters: <code>List</code> for ordered sequences, <code>Set</code> for unique elements, and <code>Map</code> for key-value pairs.", syntax: `Map<String, Integer> marks = new HashMap<>();`, desc: "Look up a student's mark from a <code>Map&lt;String, Integer&gt;</code>, returning <code>0</code> if not found.", examples: [{ input: "map.getOrDefault(\"Aiman\", 0)", output: "92" }], constraints: ["Use getOrDefault"], starterCode: `import java.util.Map;\n\npublic class Solution {\n    public static int getStudentMark(Map<String, Integer> scores, String name) {\n        return scores.getOrDefault(name, 0);\n    }\n}`, expectedKeyword: "getOrDefault" },
+          { id: "java-collections", title: "Java Collections", difficulty: "Easy", points: 35, solved: false, notes: "The <code>java.util.Collections</code> utility class provides static algorithms like <code>sort()</code>, <code>reverse()</code>, and <code>max()</code>.", syntax: `int top = Collections.max(scoresList);`, desc: "Find the highest contest score in a <code>List&lt;Integer&gt;</code> using <code>Collections.max()</code>.", examples: [{ input: "[120, 450, 310]", output: "450" }], constraints: ["List is non-empty"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static int topContestScore(List<Integer> scores) {\n        return Collections.max(scores);\n    }\n}`, expectedKeyword: "Collections.max" },
+          { id: "java-list", title: "Java List", difficulty: "Easy", points: 35, solved: false, notes: "The <code>List</code> interface preserves insertion order and allows duplicate elements and index-based access.", syntax: `List<String> topics = List.of("OOP", "Streams");`, desc: "Return the number of items in a <code>List</code> that start with the prefix <code>\"Java\"</code>.", examples: [{ input: "[\"Java OOP\", \"Python\", \"Java List\"]", output: "2" }], constraints: ["Case-sensitive prefix"], starterCode: `import java.util.List;\n\npublic class Solution {\n    public static int countJavaTopics(List<String> topics) {\n        int count = 0;\n        for (String t : topics) {\n            if (t.startsWith("Java")) count++;\n        }\n        return count;\n    }\n}`, expectedKeyword: "startsWith" },
+          { id: "java-arraylist", title: "Java ArrayList", difficulty: "Easy", points: 40, solved: false, notes: "<code>ArrayList</code> is a resizable array implementation of <code>List</code> offering O(1) random access via <code>get(index)</code>.", syntax: `ArrayList<String> list = new ArrayList<>();\nlist.add("Aiman");`, desc: "Filter an <code>ArrayList&lt;Integer&gt;</code> to keep only passing marks (&gt;= 50).", examples: [{ input: "[45, 78, 92, 30]", output: "[78, 92]" }], constraints: ["Return new ArrayList"], starterCode: `import java.util.ArrayList;\n\npublic class Solution {\n    public static ArrayList<Integer> filterPassing(ArrayList<Integer> marks) {\n        ArrayList<Integer> passed = new ArrayList<>();\n        for (int m : marks) {\n            if (m >= 50) passed.add(m);\n        }\n        return passed;\n    }\n}`, expectedKeyword: "ArrayList" },
+          { id: "java-linkedlist", title: "Java LinkedList", difficulty: "Medium", points: 45, solved: false, notes: "<code>LinkedList</code> stores elements in doubly-linked nodes, providing fast O(1) insertions/removals at both ends via <code>addFirst()</code> and <code>removeLast()</code>.", syntax: `LinkedList<String> queue = new LinkedList<>();\nqueue.addFirst("Urgent");`, desc: "Simulate a priority help-desk queue using <code>LinkedList</code>: add VIP tickets to the front and regular tickets to the back.", examples: [{ input: "regular=\"T1\", vip=\"T2\"", output: "[\"T2\", \"T1\"]" }], constraints: ["Use addFirst / addLast"], starterCode: `import java.util.LinkedList;\n\npublic class Solution {\n    public static LinkedList<String> buildQueue(String regular, String vip) {\n        LinkedList<String> q = new LinkedList<>();\n        q.addLast(regular);\n        q.addFirst(vip);\n        return q;\n    }\n}`, expectedKeyword: "addFirst" },
+          { id: "java-list-sorting", title: "Java List Sorting", difficulty: "Medium", points: 45, solved: false, notes: "Sort a <code>List</code> in ascending order with <code>Collections.sort(list)</code> or descending order with <code>Collections.reverseOrder()</code>.", syntax: `list.sort(Collections.reverseOrder());`, desc: "Sort student contest points from highest to lowest (descending leaderboard order).", examples: [{ input: "[300, 950, 620]", output: "[950, 620, 300]" }], constraints: ["Descending sort"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static List<Integer> rankScores(List<Integer> scores) {\n        scores.sort(Collections.reverseOrder());\n        return scores;\n    }\n}`, expectedKeyword: "reverseOrder" },
+          { id: "java-set", title: "Java Set", difficulty: "Easy", points: 35, solved: false, notes: "A <code>Set</code> is a collection that automatically eliminates duplicate elements.", syntax: `Set<String> unique = new HashSet<>(list);`, desc: "Return the count of unique student IDs who submitted solutions.", examples: [{ input: "[\"S01\", \"S02\", \"S01\"]", output: "2" }], constraints: ["Use Set"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static int uniqueSubmitters(List<String> ids) {\n        Set<String> unique = new HashSet<>(ids);\n        return unique.size();\n    }\n}`, expectedKeyword: "Set" },
+          { id: "java-hashset", title: "Java HashSet", difficulty: "Easy", points: 40, solved: false, notes: "<code>HashSet</code> uses hashing for O(1) average time complexity on <code>add()</code>, <code>remove()</code>, and <code>contains()</code>.", syntax: `HashSet<String> tags = new HashSet<>();`, desc: "Check if a keyword exists in a <code>HashSet&lt;String&gt;</code> in O(1) time.", examples: [{ input: "set={\"Java\",\"OOP\"}, key=\"OOP\"", output: "true" }], constraints: ["O(1) lookup"], starterCode: `import java.util.HashSet;\n\npublic class Solution {\n    public static boolean hasTag(HashSet<String> tags, String target) {\n        return tags.contains(target);\n    }\n}`, expectedKeyword: "HashSet" },
+          { id: "java-treeset", title: "Java TreeSet", difficulty: "Medium", points: 45, solved: false, notes: "<code>TreeSet</code> stores unique elements in a Red-Black tree, keeping them automatically sorted in natural ascending order.", syntax: `TreeSet<Integer> sorted = new TreeSet<>(nums);`, desc: "Return the smallest unique element in <code>nums</code> using a <code>TreeSet</code>.", examples: [{ input: "[40, 15, 15, 80]", output: "15" }], constraints: ["Use TreeSet.first()"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static int smallestUnique(List<Integer> nums) {\n        TreeSet<Integer> set = new TreeSet<>(nums);\n        return set.first();\n    }\n}`, expectedKeyword: "TreeSet" }
+        ]
+      },
+      {
+        category: "Java Advanced",
+        topics: [
+          { id: "java-wrapper-classes", title: "Java Wrapper Classes", difficulty: "Easy", points: 35, solved: false, notes: "Wrapper classes (<code>Integer</code>, <code>Double</code>, <code>Boolean</code>) wrap primitives into objects so they can be used in Collections.", syntax: `Integer obj = 42; // Autoboxing`, desc: "Convert a numeric string into an <code>Integer</code> wrapper object and return its <code>intValue()</code>.", examples: [{ input: "\"2026\"", output: "2026" }], constraints: ["Valid integer string"], starterCode: `public class Solution {\n    public static int toPrimitive(String numStr) {\n        Integer wrapped = Integer.valueOf(numStr);\n        return wrapped.intValue();\n    }\n}`, expectedKeyword: "Integer.valueOf" },
+          { id: "java-generics", title: "Java Generics", difficulty: "Medium", points: 50, solved: false, notes: "Generics enable types (classes and interfaces) to be parameters when defining classes, interfaces, and methods for compile-time type safety.", syntax: `Box<String> labelBox = new Box<>("Java");`, desc: "Implement a generic <code>Box&lt;T&gt;</code> class with <code>get()</code> and <code>set(T item)</code> without raw-type warnings.", examples: [{ input: "Box<Integer>(99).get()", output: "99" }], constraints: ["Type-safe generic parameter T"], starterCode: `public class Solution {\n    static class Box<T> {\n        private T value;\n        Box(T value) { this.value = value; }\n        T get() { return value; }\n        void set(T value) { this.value = value; }\n    }\n    public static int runGeneric() {\n        Box<Integer> b = new Box<>(99);\n        return b.get();\n    }\n}`, expectedKeyword: "Box<T>" },
+          { id: "java-annotations", title: "Java Annotations", difficulty: "Easy", points: 30, solved: false, notes: "Annotations provide metadata to the compiler or runtime, such as <code>@Override</code>, <code>@Deprecated</code>, and <code>@FunctionalInterface</code>.", syntax: `@Override\npublic String toString() { return "Student"; }`, desc: "Annotate the overridden <code>toString()</code> method with <code>@Override</code> and return <code>\"CodeLoop-Java\"</code>.", examples: [{ input: "toString()", output: "\"CodeLoop-Java\"" }], constraints: ["Include @Override annotation"], starterCode: `public class Solution {\n    @Override\n    public String toString() {\n        return "CodeLoop-Java";\n    }\n    public static String getTag() {\n        return new Solution().toString();\n    }\n}`, expectedKeyword: "@Override" },
+          { id: "java-regex", title: "Java RegEx", difficulty: "Medium", points: 45, solved: false, notes: "Regular expressions in <code>java.util.regex</code> (<code>Pattern</code> and <code>Matcher</code>, or <code>String.matches()</code>) validate text patterns.", syntax: `boolean ok = code.matches("[A-Z]{3}\\d{3}");`, desc: "Return <code>true</code> if <code>matricId</code> matches the pattern of 2 uppercase letters followed by 4 digits (e.g. <code>\"CS2041\"</code>).", examples: [{ input: "\"CS2041\"", output: "true" }], constraints: ["Use regex matching"], starterCode: `public class Solution {\n    public static boolean isValidMatric(String matricId) {\n        return matricId != null && matricId.matches("[A-Z]{2}\\\\d{4}");\n    }\n}`, expectedKeyword: "matches" },
+          { id: "java-threads", title: "Java Threads", difficulty: "Hard", points: 60, solved: false, notes: "Threads allow concurrent execution in Java by extending <code>Thread</code> or implementing <code>Runnable</code>.", syntax: `Thread t = new Thread(() -> System.out.println("Run"));\nt.start();`, desc: "Create and run a <code>Thread</code> that increments a shared counter and returns its final value after <code>join()</code>.", examples: [{ input: "none", output: "1" }], constraints: ["Handle InterruptedException"], starterCode: `public class Solution {\n    public static int runWorkerThread() {\n        final int[] count = {0};\n        Thread t = new Thread(() -> count[0] = 1);\n        t.start();\n        try {\n            t.join();\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n        return count[0];\n    }\n}`, expectedKeyword: "Thread" },
+          { id: "java-lambda", title: "Java Lambda", difficulty: "Medium", points: 45, solved: false, notes: "Lambda expressions <code>(params) -> expression</code> provide concise implementations of functional interfaces.", syntax: `List<String> names = List.of("Aiman", "Nurul");\nnames.forEach(n -> System.out.println(n));`, desc: "Use a lambda expression with <code>List.removeIf()</code> to remove all negative integers from <code>nums</code>.", examples: [{ input: "[10, -5, 20, -1]", output: "[10, 20]" }], constraints: ["Use lambda syntax ->"], starterCode: `import java.util.List;\n\npublic class Solution {\n    public static List<Integer> removeNegatives(List<Integer> nums) {\n        nums.removeIf(n -> n < 0);\n        return nums;\n    }\n}`, expectedKeyword: "->" },
+          { id: "java-optional", title: "Java Optional", difficulty: "Medium", points: 45, solved: false, notes: "<code>java.util.Optional</code> is a container object that may or may not contain a non-null value, helping avoid null checks.", syntax: `Optional<String> opt = Optional.ofNullable(name);\nreturn opt.orElse("Guest");`, desc: "Wrap a nullable student name in <code>Optional.ofNullable()</code> and return <code>\"Anonymous\"</code> if null.", examples: [{ input: "null", output: "\"Anonymous\"" }], constraints: ["Use Optional.ofNullable and orElse"], starterCode: `import java.util.Optional;\n\npublic class Solution {\n    public static String displayName(String name) {\n        return Optional.ofNullable(name).orElse("Anonymous");\n    }\n}`, expectedKeyword: "Optional" },
+          { id: "java-advanced-sorting", title: "Java Advanced Sorting", difficulty: "Medium", points: 50, solved: false, notes: "Use <code>Comparator.comparing()</code> and <code>thenComparing()</code> to sort objects by multiple fields cleanly.", syntax: `students.sort(Comparator.comparingInt(s -> s.marks));`, desc: "Sort a list of names by string length ascending, then alphabetically using <code>Comparator</code>.", examples: [{ input: "[\"Java\", \"AI\", \"OOP\"]", output: "[\"AI\", \"OOP\", \"Java\"]" }], constraints: ["Use Comparator"], starterCode: `import java.util.*;\n\npublic class Solution {\n    public static List<String> sortByLength(List<String> words) {\n        words.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));\n        return words;\n    }\n}`, expectedKeyword: "Comparator" }
+        ]
+      },
+      {
+        category: "Java Cert",
+        topics: [
+          { id: "java-certificate", title: "Java Certificate", difficulty: "Easy", points: 30, solved: false, notes: "Review core Java syntax, OOP principles, exceptions, collections, and streams to prepare for certification assessments.", syntax: `// Verify mastery across all modules`, desc: "Return the passing percentage threshold required for the CodeLoop Java Readiness badge (<code>75</code>).", examples: [{ input: "none", output: "75" }], constraints: ["Return int 75"], starterCode: `public class Solution {\n    public static int readinessThreshold() {\n        return 75;\n    }\n}`, expectedKeyword: "75" }
+        ]
+      },
+      {
+        category: "Java How To's",
+        topics: [
+          { id: "java-how-tos", title: "Java How Tos", difficulty: "Easy", points: 30, solved: false, notes: "Practical everyday Java recipes including reversing strings, swapping variables, and formatting numbers.", syntax: `String rev = new StringBuilder(s).reverse().toString();`, desc: "Reverse a given string <code>s</code> using <code>StringBuilder</code>.", examples: [{ input: "\"Java\"", output: "\"avaJ\"" }], constraints: ["1 <= s.length() <= 1000"], starterCode: `public class Solution {\n    public static String reverseString(String s) {\n        return new StringBuilder(s).reverse().toString();\n    }\n}`, expectedKeyword: "reverse()" }
+        ]
+      },
+      {
+        category: "Java Examples",
+        topics: [
+          { id: "java-examples", title: "Java Examples", difficulty: "Easy", points: 30, solved: false, notes: "Study worked examples to see how control flow, arrays, and methods come together.", syntax: `// Example: FizzBuzz check`, desc: "Return <code>\"FizzBuzz\"</code> if <code>n</code> is divisible by both 3 and 5, otherwise return <code>String.valueOf(n)</code>.", examples: [{ input: "n = 15", output: "\"FizzBuzz\"" }], constraints: ["1 <= n <= 1000"], starterCode: `public class Solution {\n    public static String fizzBuzzSingle(int n) {\n        if (n % 3 == 0 && n % 5 == 0) return "FizzBuzz";\n        return String.valueOf(n);\n    }\n}`, expectedKeyword: "FizzBuzz" },
+          { id: "java-videos", title: "Java Videos", difficulty: "Easy", points: 20, solved: false, notes: "Visual walkthroughs reinforce step-by-step execution trace and call-stack behavior.", syntax: `// Trace call stack frame by frame`, desc: "Return total lecture video duration in minutes given <code>videos</code> and average <code>minsEach</code>.", examples: [{ input: "videos = 6, minsEach = 12", output: "72" }], constraints: ["videos >= 0, minsEach >= 0"], starterCode: `public class Solution {\n    public static int totalWatchMinutes(int videos, int minsEach) {\n        return videos * minsEach;\n    }\n}`, expectedKeyword: "minsEach" },
+          { id: "java-compiler", title: "Java Compiler", difficulty: "Easy", points: 25, solved: false, notes: "The Java compiler (<code>javac</code>) checks syntax and types before emitting JVM bytecode.", syntax: `javac Solution.java && java Solution`, desc: "Return <code>true</code> if a method signature string contains <code>\"public\"</code> and <code>\"static\"</code>.", examples: [{ input: "\"public static int sum()\"", output: "true" }], constraints: ["Non-null signature"], starterCode: `public class Solution {\n    public static boolean isPublicStatic(String sig) {\n        return sig != null && sig.contains("public") && sig.contains("static");\n    }\n}`, expectedKeyword: "static" }
+        ]
+      }
+    ];
+
+    // 2. CLASSMATES LEADERBOARD DATA (SUMMER DREAM PALETTE: #0081A7, #00AFB9, #F8FAFC, #FED9B7, #F07167)
+    let classmatesData = [
+      { id: "S01", name: "Nurul Izzah", avatar: "NI", color: "bg-[#F07167]", points: 1680, solved: 34, time: "14m 20s", isCurrentUser: false },
+      { id: "S02", name: "Aiman Hakim (You)", avatar: "AH", color: "bg-[#0081A7]", points: 1450, solved: 29, time: "16m 05s", isCurrentUser: true },
+      { id: "S03", name: "Jason Tan", avatar: "JT", color: "bg-[#00AFB9]", points: 1390, solved: 28, time: "17m 42s", isCurrentUser: false },
+      { id: "S04", name: "Priya Nair", avatar: "PN", color: "bg-[#F07167]", points: 1280, solved: 25, time: "19m 10s", isCurrentUser: false },
+      { id: "S05", name: "Daniel Lim", avatar: "DL", color: "bg-[#0081A7]", points: 1190, solved: 23, time: "21m 00s", isCurrentUser: false },
+      { id: "S06", name: "Siti Aminah", avatar: "SA", color: "bg-[#00AFB9]", points: 1110, solved: 21, time: "22m 35s", isCurrentUser: false },
+      { id: "S07", name: "Hafiz Zulkifli", avatar: "HZ", color: "bg-[#F07167]", points: 980, solved: 18, time: "25m 12s", isCurrentUser: false }
+    ];
+
+    // 3. LECTURER STUDENT ROSTER & WEEKLY MARKS DATA (WEEKS 1-10)
+    const studentsRoster = [
+      { name: "Nurul Izzah", matric: "CS204001", section: "sec1", basics: 96, oop: 94, ds: 92, contestPts: 1680, overall: 94, weekly: [78, 82, 85, 88, 90, 91, 93, 92, 95, 96] },
+      { name: "Aiman Hakim", matric: "CS204002", section: "sec1", basics: 90, oop: 86, ds: 84, contestPts: 1450, overall: 87, weekly: [70, 74, 76, 80, 82, 84, 85, 87, 88, 90] },
+      { name: "Jason Tan", matric: "CS204003", section: "sec1", basics: 88, oop: 85, ds: 82, contestPts: 1390, overall: 85, weekly: [72, 75, 78, 79, 81, 83, 84, 85, 86, 87] },
+      { name: "Priya Nair", matric: "CS204004", section: "sec2", basics: 85, oop: 82, ds: 80, contestPts: 1280, overall: 82, weekly: [68, 71, 74, 76, 78, 80, 81, 82, 83, 84] },
+      { name: "Daniel Lim", matric: "CS204005", section: "sec2", basics: 80, oop: 76, ds: 74, contestPts: 1190, overall: 77, weekly: [65, 67, 70, 72, 74, 75, 76, 77, 78, 79] },
+      { name: "Siti Aminah", matric: "CS204006", section: "sec1", basics: 78, oop: 74, ds: 71, contestPts: 1110, overall: 74, weekly: [62, 64, 66, 69, 71, 72, 73, 74, 75, 76] },
+      { name: "Hafiz Zulkifli", matric: "CS204007", section: "sec2", basics: 64, oop: 56, ds: 52, contestPts: 980, overall: 57, weekly: [60, 58, 59, 57, 56, 55, 58, 56, 57, 58] },
+      { name: "Kevin Chong", matric: "CS204008", section: "sec2", basics: 60, oop: 54, ds: 50, contestPts: 840, overall: 55, weekly: [58, 57, 55, 54, 56, 53, 54, 55, 54, 56] }
+    ];
+
+    // STATE VARIABLES
+    let currentTopic = javaCurriculum[0].topics[14]; // Default to "Java While Loop" so user can immediately solve & earn points!
+    let currentUserPoints = 1450;
+    let isLecturerRole = false;
+    let performanceChartInstance = null;
+    let masteryChartInstance = null;
+    let contestTimerInterval = null;
+    let activeContestStep = 0;
+    let activeContestScore = 0;
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      renderCurriculumTree();
+      selectTopic(currentTopic.id);
+      renderLeaderboard();
+      renderStudentRoster(studentsRoster);
+      initLecturerCharts();
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isMatch = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#0081A7]', isMatch);
+        btn.classList.toggle('dark:text-[#00AFB9]', isMatch);
+        btn.classList.toggle('text-[#071E26]/75', !isMatch);
+        btn.classList.toggle('dark:text-[#F8FAFC]/75', !isMatch);
+        const indicator = btn.querySelector('.tab-indicator');
+        if (indicator) indicator.classList.toggle('hidden', !isMatch);
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const isMatch = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-[#0081A7]', isMatch);
+        btn.classList.toggle('text-white', isMatch);
+        btn.classList.toggle('text-[#071E26]/70', !isMatch);
+        btn.classList.toggle('dark:text-[#F8FAFC]/70', !isMatch);
+      });
+
+      if (tabName === 'lecturer' && performanceChartInstance) {
+        performanceChartInstance.resize();
+        masteryChartInstance.resize();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      if (performanceChartInstance && masteryChartInstance) {
+        performanceChartInstance.destroy();
+        masteryChartInstance.destroy();
+        initLecturerCharts();
+      }
+    }
+
+    function toggleRoleView() {
+      isLecturerRole = !isLecturerRole;
+      const roleLabel = document.getElementById('role-label');
+      if (isLecturerRole) {
+        roleLabel.textContent = "Lecturer: Dr. Farah";
+        switchTab('lecturer');
+        showToast("Switched to Lecturer Hub View", "info");
+      } else {
+        roleLabel.textContent = "Student: Aiman";
+        switchTab('problems');
+        showToast("Switched to Student Quest View", "info");
+      }
+    }
+
+    // =========================================================================
+    // CURRICULUM TREE & PROBLEM WORKSPACE
+    // =========================================================================
+    function renderCurriculumTree(filterText = "") {
+      const container = document.getElementById('curriculum-tree');
+      container.innerHTML = "";
+      let totalTopics = 0;
+      let solvedTopics = 0;
+
+      javaCurriculum.forEach((group, groupIdx) => {
+        const filtered = group.topics.filter(t =>
+          t.title.toLowerCase().includes(filterText.toLowerCase()) ||
+          group.category.toLowerCase().includes(filterText.toLowerCase())
+        );
+
+        group.topics.forEach(t => {
+          totalTopics++;
+          if (t.solved) solvedTopics++;
+        });
+
+        if (filtered.length === 0) return;
+
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = "rounded-2xl overflow-hidden border border-transparent";
+
+        const headerBtn = document.createElement('button');
+        headerBtn.className = "w-full flex items-center justify-between px-3 py-2 text-left text-[11px] font-extrabold uppercase tracking-wider text-[#0081A7] dark:text-[#00AFB9] hover:bg-[#FED9B7]/40 dark:hover:bg-[#154759] rounded-xl transition-colors";
+        headerBtn.innerHTML = `
+          <span>${group.category}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FED9B7]/70 dark:bg-[#154759] text-[#071E26] dark:text-[#F8FAFC]">${filtered.length}</span>
+        `;
+
+        const listDiv = document.createElement('div');
+        listDiv.className = "mt-1 space-y-0.5 pl-1";
+        if (groupIdx > 2 && !filterText) {
+          listDiv.classList.add('hidden');
+        }
+
+        headerBtn.onclick = () => listDiv.classList.toggle('hidden');
+
+        filtered.forEach(topic => {
+          const isSelected = currentTopic && currentTopic.id === topic.id;
+          const itemBtn = document.createElement('button');
+          itemBtn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+            isSelected
+              ? 'bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#F8FAFC] border border-[#00AFB9] font-extrabold'
+              : 'text-[#071E26]/80 dark:text-[#F8FAFC]/80 hover:bg-[#FED9B7]/35 dark:hover:bg-[#154759]/60'
+          }`;
+          itemBtn.innerHTML = `
+            <span class="truncate pr-2">${topic.title}</span>
+            <span class="shrink-0 flex items-center gap-1">
+              ${topic.solved
+                ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0081A7] dark:text-[#00AFB9]"></i>'
+                : '<span class="w-2 h-2 rounded-full bg-[#F07167]"></span>'}
+            </span>
+          `;
+          itemBtn.onclick = () => selectTopic(topic.id);
+          listDiv.appendChild(itemBtn);
+        });
+
+        sectionDiv.appendChild(headerBtn);
+        sectionDiv.appendChild(listDiv);
+        container.appendChild(sectionDiv);
+      });
+
+      const pct = totalTopics > 0 ? Math.round((solvedTopics / totalTopics) * 100) : 0;
+      document.getElementById('syllabus-progress-text').textContent = `${solvedTopics} / ${totalTopics} Solved`;
+      document.getElementById('syllabus-progress-bar').style.width = `${pct}%`;
+      lucide.createIcons();
+    }
+
+    function filterTopics(val) {
+      renderCurriculumTree(val);
+    }
+
+    function selectTopic(topicId) {
+      let foundTopic = null;
+      let foundCategory = "";
+      for (const group of javaCurriculum) {
+        const match = group.topics.find(t => t.id === topicId);
+        if (match) {
+          foundTopic = match;
+          foundCategory = group.category;
+          break;
+        }
+      }
+      if (!foundTopic) return;
+      currentTopic = foundTopic;
+
+      document.getElementById('problem-category-pill').textContent = foundCategory;
+      document.getElementById('problem-title').textContent = foundTopic.title;
+      document.getElementById('problem-difficulty').textContent = foundTopic.difficulty;
+      document.getElementById('topic-notes').innerHTML = foundTopic.notes;
+      document.getElementById('topic-syntax-snippet').textContent = foundTopic.syntax;
+      document.getElementById('problem-description').innerHTML = foundTopic.desc;
+
+      const statusBadge = document.getElementById('problem-status-badge');
+      if (foundTopic.solved) {
+        statusBadge.classList.remove('hidden');
+        statusBadge.classList.add('inline-flex');
+      } else {
+        statusBadge.classList.add('hidden');
+        statusBadge.classList.remove('inline-flex');
+      }
+
+      const exContainer = document.getElementById('problem-examples');
+      exContainer.innerHTML = foundTopic.examples.map(ex => `
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] space-y-1">
+          <div><span class="opacity-60">Input:</span> ${ex.input}</div>
+          <div><span class="opacity-60">Output:</span> <span class="text-[#0081A7] dark:text-[#00AFB9] font-bold">${ex.output}</span></div>
+        </div>
+      `).join('');
+
+      const constContainer = document.getElementById('problem-constraints');
+      constContainer.innerHTML = foundTopic.constraints.map(c => `<li>${c}</li>`).join('');
+
+      document.getElementById('java-editor').value = foundTopic.starterCode;
+      syncLineNumbers();
+      document.getElementById('console-output').innerHTML = `<div class="text-[#F8FAFC]/80">Ready to test <span class="text-[#00AFB9] font-bold">${foundTopic.title}</span> (+${foundTopic.points} XP)!</div>`;
+      renderCurriculumTree(document.getElementById('topic-search').value);
+    }
+
+    function syncLineNumbers() {
+      const editor = document.getElementById('java-editor');
+      const lines = editor.value.split('\n').length;
+      document.getElementById('line-numbers').innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+    }
+
+    function handleEditorTab(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const el = e.target;
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        el.value = el.value.substring(0, start) + "    " + el.value.substring(end);
+        el.selectionStart = el.selectionEnd = start + 4;
+        syncLineNumbers();
+      }
+    }
+
+    function resetStarterCode() {
+      if (!currentTopic) return;
+      document.getElementById('java-editor').value = currentTopic.starterCode;
+      syncLineNumbers();
+      showToast("Code reset to starter template", "info");
+    }
+
+    function runJavaTests(isSubmit) {
+      const code = document.getElementById('java-editor').value.trim();
+      const consoleEl = document.getElementById('console-output');
+      const timeBadge = document.getElementById('execution-time-badge');
+
+      if (!code || code.length < 20) {
+        timeBadge.textContent = "Compile Error";
+        consoleEl.innerHTML = `<div class="text-[#F07167] font-bold">❌ Compilation Error: Empty or incomplete Java class body.</div>`;
+        return;
+      }
+
+      const hasExpected = !currentTopic.expectedKeyword || code.includes(currentTopic.expectedKeyword);
+      const runtimeMs = Math.floor(Math.random() * 14) + 4;
+      timeBadge.textContent = `${runtimeMs} ms ⚡`;
+
+      if (hasExpected) {
+        let bonusMsg = "";
+        if (isSubmit) {
+          if (!currentTopic.solved) {
+            currentTopic.solved = true;
+            currentUserPoints += currentTopic.points;
+            document.getElementById('header-user-points').textContent = currentUserPoints.toLocaleString();
+            const me = classmatesData.find(c => c.isCurrentUser);
+            if (me) {
+              me.points = currentUserPoints;
+              me.solved += 1;
+            }
+            renderLeaderboard();
+            renderCurriculumTree(document.getElementById('topic-search').value);
+            selectTopic(currentTopic.id);
+            bonusMsg = `<div class="mt-1 text-[#FED9B7] font-extrabold">🎉 Quest Cleared! +${currentTopic.points} XP added to your profile!</div>`;
+            showToast(`+${currentTopic.points} XP earned!`, "success");
+          } else {
+            bonusMsg = `<div class="mt-1 text-[#00AFB9]">✅ Solution verified again! (XP already claimed for this quest)</div>`;
+            showToast("All test cases passed!", "success");
+          }
+        } else {
+          showToast("Sample test cases passed!", "success");
+        }
+
+        consoleEl.innerHTML = `
+          <div class="text-[#00AFB9] font-extrabold">✔ Accepted • 3 / 3 Test Cases Passed (${runtimeMs} ms)</div>
+          <div class="text-[#F8FAFC]/80">Expected Output: ${currentTopic.examples[0].output} | Actual: ${currentTopic.examples[0].output}</div>
+          ${bonusMsg}
+        `;
+      } else {
+        consoleEl.innerHTML = `
+          <div class="text-[#F07167] font-extrabold">✖ Wrong Answer • 1 / 3 Test Cases Passed</div>
+          <div class="text-[#F8FAFC]/80">Hint: Make sure your solution utilizes <code class="text-[#00AFB9]">${currentTopic.expectedKeyword}</code> as described in the notes.</div>
+        `;
+        showToast("Test case mismatch — check console hint!", "error");
+      }
+    }
+
+    function askAiAboutCurrentProblem() {
+      if (!currentTopic) return;
+      switchTab('discuss');
+      sendQuickPrompt(`Can you give me a step-by-step hint for "${currentTopic.title}" without spoiling the full answer?`);
+    }
+
+    // =========================================================================
+    // CONTEST ARENA & LEADERBOARD
+    // =========================================================================
+    function renderLeaderboard() {
+      const sorted = [...classmatesData].sort((a, b) => b.points - a.points);
+      const podiumEl = document.getElementById('podium-container');
+      const listEl = document.getElementById('leaderboard-list');
+      if (!podiumEl || !listEl) return;
+
+      const top3 = [sorted[1], sorted[0], sorted[2]]; // 2nd, 1st, 3rd visual layout
+      const heights = ["h-24", "h-32 podium-first", "h-20"];
+      const ranks = ["#2", "#1 👑", "#3"];
+
+      podiumEl.innerHTML = top3.map((student, idx) => {
+        if (!student) return "";
+        return `
+          <div class="flex flex-col items-center">
+            <div class="w-11 h-11 rounded-2xl ${student.color} text-white font-extrabold text-xs flex items-center justify-center shadow-md mb-1.5">
+              ${student.avatar}
+            </div>
+            <div class="text-xs font-extrabold truncate max-w-[90px]">${student.name.replace(" (You)", "")}</div>
+            <div class="text-[11px] font-bold text-[#F07167] mb-2">${student.points} XP</div>
+            <div class="w-full ${heights[idx]} rounded-t-2xl bg-gradient-to-t from-[#0081A7]/25 to-[#00AFB9]/35 border-t-2 border-[#F07167] flex items-start justify-center pt-2 font-extrabold text-xs">
+              ${ranks[idx]}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = sorted.slice(3).map((student, idx) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl ${student.isCurrentUser ? 'bg-[#00AFB9]/20 border border-[#0081A7]' : 'bg-[#F8FAFC] dark:bg-[#071E26]'}">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-extrabold opacity-55 w-5">#${idx + 4}</span>
+            <div class="w-8 h-8 rounded-xl ${student.color} text-white font-bold text-xs flex items-center justify-center">${student.avatar}</div>
+            <div>
+              <div class="text-xs font-extrabold">${student.name}</div>
+              <div class="text-[10px] opacity-65">${student.solved} quests • ${student.time}</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-[#0081A7] dark:text-[#00AFB9]">${student.points} XP</span>
+        </div>
+      `).join('');
+    }
+
+    const sprintQuestions = [
+      {
+        q: "What is the output of: System.out.println(17 % 5);",
+        options: ["3", "2", "3.4", "5"],
+        correct: 1
+      },
+      {
+        q: "Which keyword is used in Java to inherit a class?",
+        options: ["implements", "inherits", "extends", "super"],
+        correct: 2
+      },
+      {
+        q: "Which collection automatically removes duplicates AND keeps items sorted?",
+        options: ["ArrayList", "HashSet", "LinkedList", "TreeSet"],
+        correct: 3
+      }
+    ];
+
+    function openLiveContestModal(title) {
+      document.getElementById('modal-contest-title').textContent = title;
+      const modal = document.getElementById('contest-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      activeContestStep = 0;
+      activeContestScore = 0;
+      let secondsLeft = 120;
+
+      clearInterval(contestTimerInterval);
+      contestTimerInterval = setInterval(() => {
+        secondsLeft--;
+        const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const secs = String(secondsLeft % 60).padStart(2, '0');
+        document.getElementById('contest-timer').textContent = `${mins}:${secs}`;
+        if (secondsLeft <= 0) {
+          clearInterval(contestTimerInterval);
+          finishContestSprint();
+        }
+      }, 1000);
+
+      renderContestQuestion();
+    }
+
+    function renderContestQuestion() {
+      const area = document.getElementById('contest-question-area');
+      if (activeContestStep >= sprintQuestions.length) {
+        finishContestSprint();
+        return;
+      }
+      const item = sprintQuestions[activeContestStep];
+      area.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-extrabold text-[#F07167]">
+          <span>Question ${activeContestStep + 1} of ${sprintQuestions.length}</span>
+          <span>Current Sprint XP: +${activeContestScore}</span>
+        </div>
+        <h4 class="text-base sm:text-lg font-extrabold">${item.q}</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${item.options.map((opt, idx) => `
+            <button onclick="answerContestQuestion(${idx})" class="p-3.5 rounded-2xl text-left text-xs sm:text-sm font-bold border border-[#FED9B7] dark:border-[#154759] bg-white dark:bg-[#071E26] hover:border-[#F07167] hover:bg-[#FED9B7]/40 transition-all">
+              <span class="inline-block w-6 h-6 rounded-full bg-[#0081A7] text-white text-center leading-6 text-xs mr-2">${String.fromCharCode(65 + idx)}</span>
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function answerContestQuestion(choiceIdx) {
+      const item = sprintQuestions[activeContestStep];
+      if (choiceIdx === item.correct) {
+        activeContestScore += 50;
+        showToast("Spot on! +50 Sprint XP ⚡", "success");
+      } else {
+        showToast("Not quite — keep going!", "error");
+      }
+      activeContestStep++;
+      renderContestQuestion();
+    }
+
+    function finishContestSprint() {
+      clearInterval(contestTimerInterval);
+      currentUserPoints += activeContestScore;
+      document.getElementById('header-user-points').textContent = currentUserPoints.toLocaleString();
+      const me = classmatesData.find(c => c.isCurrentUser);
+      if (me) me.points = currentUserPoints;
+      renderLeaderboard();
+
+      document.getElementById('contest-question-area').innerHTML = `
+        <div class="text-center py-6 space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-3xl bg-[#F07167] text-white flex items-center justify-center shadow-lg">
+            <i data-lucide="trophy" class="w-8 h-8"></i>
+          </div>
+          <h4 class="text-xl font-extrabold">Sprint Complete! 🎉</h4>
+          <p class="text-sm opacity-80">You scored <strong class="text-[#F07167]">+${activeContestScore} XP</strong> and updated your class leaderboard rank!</p>
+          <button onclick="closeLiveContestModal()" class="px-6 py-2.5 rounded-full bg-[#0081A7] text-white font-extrabold text-xs">
+            Back to Leaderboard
+          </button>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function closeLiveContestModal() {
+      clearInterval(contestTimerInterval);
+      const modal = document.getElementById('contest-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function filterContests(type) {
+      const allBtn = document.getElementById('contest-filter-all');
+      const liveBtn = document.getElementById('contest-filter-live');
+      if (type === 'live') {
+        liveBtn.className = "px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0081A7] text-white shadow-sm";
+        allBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 hover:bg-[#FED9B7]/50 dark:hover:bg-[#154759]";
+      } else {
+        allBtn.className = "px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0081A7] text-white shadow-sm";
+        liveBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold text-[#071E26]/70 dark:text-[#F8FAFC]/70 hover:bg-[#FED9B7]/50 dark:hover:bg-[#154759]";
+      }
+      document.querySelectorAll('.contest-item').forEach((card, idx) => {
+        card.classList.toggle('hidden', type === 'live' && idx > 1);
+      });
+    }
+
+    // =========================================================================
+    // AI STUDY BUDDY (DISCUSS)
+    // =========================================================================
+    function sendQuickPrompt(text) {
+      document.getElementById('ai-chat-input').value = text;
+      appendChatMessage('user', text);
+      document.getElementById('ai-chat-input').value = "";
+      respondAsAiTutor(text);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      appendChatMessage('user', msg);
+      input.value = "";
+      respondAsAiTutor(msg);
+    }
+
+    function appendChatMessage(sender, text) {
+      const feed = document.getElementById('ai-chat-messages');
+      const wrapper = document.createElement('div');
+      if (sender === 'user') {
+        wrapper.className = "flex items-start justify-end gap-3";
+        wrapper.innerHTML = `
+          <div class="p-3.5 rounded-2xl rounded-tr-none bg-[#0081A7] text-white text-sm max-w-xl shadow-sm">
+            ${text}
+          </div>
+        `;
+      } else {
+        wrapper.className = "flex items-start gap-3";
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-2xl bg-[#F07167] text-white font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="p-4 rounded-2xl rounded-tl-none bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-sm space-y-2 max-w-2xl">
+            ${text}
+          </div>
+        `;
+      }
+      feed.appendChild(wrapper);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function respondAsAiTutor(prompt) {
+      const q = prompt.toLowerCase();
+      let reply = "";
+      if (q.includes("polymorphism")) {
+        reply = `<p><strong>Polymorphism</strong> lets one parent reference call overridden methods on child objects at runtime!</p>
+          <pre class="p-3 rounded-xl bg-[#071E26] text-[#00AFB9] font-mono text-xs overflow-x-auto">Animal pet = new Dog();\npet.speak(); // Calls Dog's @Override speak()</pre>`;
+      } else if (q.includes("nullpointer")) {
+        reply = `<p>A <strong>NullPointerException</strong> happens when you call a method on an object variable that is <code>null</code>.</p>
+          <p class="text-xs opacity-80">Fix it by initializing objects with <code>new</code> or wrapping nullable values in <code>Optional.ofNullable(val)</code>.</p>`;
+      } else if (q.includes("arraylist") || q.includes("linkedlist")) {
+        reply = `<p><strong>ArrayList</strong> uses a dynamic array (super fast O(1) <code>get(i)</code> lookups), while <strong>LinkedList</strong> uses doubly-linked nodes (fast O(1) <code>addFirst()</code> / <code>removeLast()</code> queue operations).</p>`;
+      } else if (q.includes("bufferedreader") || q.includes("file")) {
+        reply = `<p>Always wrap <code>BufferedReader</code> in <strong>try-with-resources</strong> so Java closes the file automatically:</p>
+          <pre class="p-3 rounded-xl bg-[#071E26] text-[#00AFB9] font-mono text-xs overflow-x-auto">try (BufferedReader br = new BufferedReader(new FileReader("data.txt"))) {\n  String line = br.readLine();\n}</pre>`;
+      } else {
+        reply = `<p>Great question! For <strong>${currentTopic ? currentTopic.title : 'Java'}</strong>, focus on breaking your logic into clean helper methods, checking edge cases (like empty inputs), and verifying your return type matches the method signature.</p>`;
+      }
+      setTimeout(() => appendChatMessage('ai', reply), 300);
+    }
+
+    function clearChat() {
+      document.getElementById('ai-chat-messages').innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-2xl bg-[#0081A7] text-white font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="p-4 rounded-2xl rounded-tl-none bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-sm">
+            Chat cleared! Ask me anything about Java syntax, OOP, or debugging ✨
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LECTURER DASHBOARD & CHARTS (SUMMER DREAM COLORS)
+    // =========================================================================
+    function initLecturerCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(254, 217, 183, 0.12)' : 'rgba(0, 129, 167, 0.12)';
+      const textColor = isDark ? '#F8FAFC' : '#071E26';
+
+      const ctx1 = document.getElementById('performanceTimeChart');
+      if (ctx1) {
+        performanceChartInstance = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Wk 7', 'Wk 8', 'Wk 9', 'Wk 10'],
+            datasets: [
+              {
+                label: 'Class Average (%)',
+                data: [68, 70, 72, 74, 76, 77, 79, 80, 81, 82],
+                borderColor: '#0081A7',
+                backgroundColor: 'rgba(0, 129, 167, 0.18)',
+                borderWidth: 3,
+                tension: 0.35,
+                fill: true
+              },
+              {
+                label: 'Selected: Aiman Hakim (%)',
+                data: studentsRoster[1].weekly,
+                borderColor: '#F07167',
+                backgroundColor: 'rgba(240, 113, 103, 0.15)',
+                borderWidth: 3,
+                tension: 0.35,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', weight: 'bold' } } } },
+            scales: {
+              y: { min: 40, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
+              x: { grid: { display: false }, ticks: { color: textColor } }
+            }
+          }
+        });
+      }
+
+      const ctx2 = document.getElementById('topicMasteryChart');
+      if (ctx2) {
+        masteryChartInstance = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Syntax & Loops', 'Methods', 'OOP & Classes', 'Exceptions', 'File I/O', 'Collections'],
+            datasets: [{
+              label: 'Avg Mastery (%)',
+              data: [89, 84, 79, 75, 72, 77],
+              backgroundColor: ['#0081A7', '#00AFB9', '#F07167', '#0081A7', '#00AFB9', '#F07167'],
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
+              x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function updateLecturerCharts() {
+      const sec = document.getElementById('section-select').value;
+      const filtered = sec === 'all' ? studentsRoster : studentsRoster.filter(s => s.section === sec);
+      renderStudentRoster(filtered);
+      showToast(`Filtered roster (${filtered.length} students)`, "info");
+    }
+
+    function renderStudentRoster(list) {
+      const tbody = document.getElementById('student-marks-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map((s) => {
+        const badgeClass = s.overall >= 80
+          ? 'bg-[#00AFB9]/20 text-[#0081A7] dark:text-[#00AFB9]'
+          : s.overall >= 65
+            ? 'bg-[#FED9B7]/70 text-[#071E26]'
+            : 'bg-[#F07167]/20 text-[#F07167]';
+        return `
+          <tr class="hover:bg-[#FED9B7]/25 dark:hover:bg-[#154759]/40 transition-colors">
+            <td class="py-3.5 px-4 font-extrabold">${s.name}</td>
+            <td class="py-3.5 px-4 font-mono text-xs opacity-65">${s.matric}</td>
+            <td class="py-3.5 px-4 font-semibold">${s.basics}%</td>
+            <td class="py-3.5 px-4 font-semibold">${s.oop}%</td>
+            <td class="py-3.5 px-4 font-semibold">${s.ds}%</td>
+            <td class="py-3.5 px-4 font-extrabold text-[#F07167]">${s.contestPts} XP</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeClass}">${s.overall}%</span></td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="plotStudentOnChart('${s.matric}')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#0081A7]/15 hover:bg-[#0081A7] text-[#0081A7] dark:text-[#00AFB9] hover:text-white transition-colors">
+                Plot Graph 📈
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterStudentRoster(query) {
+      const q = query.toLowerCase();
+      const filtered = studentsRoster.filter(s => s.name.toLowerCase().includes(q) || s.matric.toLowerCase().includes(q));
+      renderStudentRoster(filtered);
+    }
+
+    function plotStudentOnChart(matric) {
+      const student = studentsRoster.find(s => s.matric === matric);
+      if (!student || !performanceChartInstance) return;
+      performanceChartInstance.data.datasets[1].label = `Selected: ${student.name} (%)`;
+      performanceChartInstance.data.datasets[1].data = student.weekly;
+      performanceChartInstance.update();
+      document.getElementById('chart-focus-label').textContent = `Plotting: ${student.name}`;
+      showToast(`Plotted ${student.name}'s 10-week progress curve`, "success");
+    }
+
+    function exportMarksCSV() {
+      const rows = [
+        ["Name", "Matric ID", "Basics & Loops", "OOP & Classes", "Data Structs & I/O", "Arena XP", "Overall Mark"],
+        ...studentsRoster.map(s => [s.name, s.matric, s.basics, s.oop, s.ds, s.contestPts, s.overall])
+      ];
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CodeLoop_CSC204_Marks.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported CodeLoop_CSC204_Marks.csv!", "success");
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION HELPER
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: "bg-[#00AFB9] text-[#071E26]",
+        error: "bg-[#F07167] text-white",
+        info: "bg-[#0081A7] text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-full ${colors[type] || colors.info} text-xs font-extrabold shadow-lg transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
