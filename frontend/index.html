@@ -931,6 +931,49 @@
         </div>
       </div>
     </div>
+    <!-- Lecturer Content Creator (Saves to data/chapters.txt & data/quizzes.txt) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Form A: Add New Chapter -->
+      <form onsubmit="submitNewChapter(event)" class="p-6 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm space-y-3">
+        <h2 class="font-extrabold text-base text-[#0081A7] dark:text-[#00AFB9]">➕ Add New Java Chapter</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="new-chap-id" type="text" placeholder="Chapter ID (e.g. CH03)" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-chap-title" type="text" placeholder="Chapter Title" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        </div>
+        <textarea id="new-chap-notes" rows="2" placeholder="Java Study Notes..." required class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs"></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="new-chap-prompt" type="text" placeholder="Exercise Prompt" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-chap-answer" type="text" placeholder="Expected Answer" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        </div>
+        <button type="submit" class="px-5 py-2 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-white font-extrabold text-xs">Save Chapter to File</button>
+      </form>
+
+      <!-- Form B: Add New Quiz Question -->
+      <form onsubmit="submitNewQuiz(event)" class="p-6 rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm space-y-3">
+        <h2 class="font-extrabold text-base text-[#F07167]">➕ Add New Quiz Question</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="new-q-id" type="text" placeholder="Question ID (e.g. Q03)" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-q-chap" type="text" placeholder="Chapter ID (e.g. CH01)" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        </div>
+        <input id="new-q-text" type="text" placeholder="Question Text..." required class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="new-q-a" type="text" placeholder="Option A" required class="px-3 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-q-b" type="text" placeholder="Option B" required class="px-3 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-q-c" type="text" placeholder="Option C" required class="px-3 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+          <input id="new-q-d" type="text" placeholder="Option D" required class="px-3 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="new-q-correct" class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs font-bold">
+            <option value="A">Correct: A</option>
+            <option value="B">Correct: B</option>
+            <option value="C">Correct: C</option>
+            <option value="D">Correct: D</option>
+          </select>
+          <input id="new-q-exp" type="text" placeholder="Short Explanation" required class="px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-xs" />
+        </div>
+        <button type="submit" class="px-5 py-2 rounded-full bg-[#F07167] hover:brightness-110 text-white font-extrabold text-xs">Save Quiz to File</button>
+      </form>
+    </div>
 
     <!-- Student Marks & Individual Trajectory Table -->
     <div class="rounded-3xl bg-white dark:bg-[#0B2B36] border border-[#FED9B7] dark:border-[#154759] shadow-sm overflow-hidden">
@@ -1496,8 +1539,9 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       lucide.createIcons();
+      await loadBackendData();
       renderCurriculumTree();
       selectTopic(currentTopic.id);
       renderLeaderboard();
@@ -1506,6 +1550,49 @@
       selectSneakPeek(0);
       startSneakPeekAutoCycle();
     });
+
+    async function loadBackendData() {
+  try {
+    // 1. Load saved chapters from data/chapters.txt via MainServer
+    const chapRes = await fetch('/api/chapters');
+    if (chapRes.ok) {
+      const savedChapters = await chapRes.json();
+      if (savedChapters.length > 0) {
+        javaCurriculum.unshift({
+          category: "Lecturer Chapters (Saved)",
+          topics: savedChapters.map(c => ({
+            id: c.chapterId,
+            title: c.title,
+            difficulty: "Easy",
+            points: 30,
+            solved: false,
+            notes: c.notes,
+            syntax: c.exerciseAnswer,
+            desc: c.exercisePrompt,
+            examples: [{ input: "Exercise", output: c.exerciseAnswer }],
+            constraints: ["Loaded from data/chapters.txt"],
+            starterCode: `public class Solution {\n    public static void main(String[] args) {\n        // ${c.exercisePrompt}\n    }\n}`,
+            expectedKeyword: ""
+          }))
+        });
+      }
+    }
+    const quizRes = await fetch('/api/quizzes');
+    if (quizRes.ok) {
+      const savedQuizzes = await quizRes.json();
+      const letterToIndex = { A: 0, B: 1, C: 2, D: 3 };
+      savedQuizzes.forEach(q => {
+        sprintQuestions.push({
+          q: q.questionText,
+          options: [q.optionA, q.optionB, q.optionC, q.optionD],
+          correct: letterToIndex[q.correctOption.toUpperCase()] ?? 0
+        });
+      });
+    }
+  } catch (err) {
+    console.warn("Running with local fallback data:", err);
+  }
+}
 
     function selectSneakPeek(idx) {
       currentSneakPeekIdx = idx;
@@ -1604,17 +1691,90 @@
       }
     }
 
-    function toggleRoleView() {
-      isLecturerRole = !isLecturerRole;
-      const roleLabel = document.getElementById('role-label');
-      if (isLecturerRole) {
-        roleLabel.textContent = "Lecturer: Dr. Farah";
-        switchTab('lecturer');
-        showToast("Switched to Lecturer Hub View", "info");
+    async function toggleRoleView() {
+      const userId = prompt("Enter User ID (e.g. L001 for Lecturer or S001 for Student):");
+      if (!userId) return;
+      const password = prompt("Enter Password (default: pass123):");
+      if (!password) return;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: userId.trim(), password: password.trim() })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          const roleLabel = document.getElementById('role-label');
+          if (data.role === 'LECTURER') {
+            isLecturerRole = true;
+            roleLabel.textContent = `Lecturer: ${data.name}`;
+            switchTab('lecturer');
+            showToast(`Welcome, ${data.name}! (${data.permissions})`, "success");
+          } else {
+            isLecturerRole = false;
+            roleLabel.textContent = `Student: ${data.name}`;
+            switchTab('problems');
+            showToast(`Logged in as ${data.name}`, "success");
+          }
+        } else {
+          showToast(data.error || "Invalid User ID or password", "error");
+        }
+      } catch (err) {
+        showToast("Server error during login: " + err.message, "error");
+      }
+    }
+
+    async function submitNewChapter(e) {
+      e.preventDefault();
+      const payload = {
+        chapterId: document.getElementById('new-chap-id').value.trim(),
+        title: document.getElementById('new-chap-title').value.trim(),
+        notes: document.getElementById('new-chap-notes').value.trim(),
+        exercisePrompt: document.getElementById('new-chap-prompt').value.trim(),
+        exerciseAnswer: document.getElementById('new-chap-answer').value.trim()
+      };
+
+      const res = await fetch('/api/createChapter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast("Chapter saved to data/chapters.txt!", "success");
+        e.target.reset();
       } else {
-        roleLabel.textContent = "Student: Aiman";
-        switchTab('problems');
-        showToast("Switched to Student Quest View", "info");
+        showToast(data.error || "Failed to save chapter", "error");
+      }
+    }
+
+    async function submitNewQuiz(e) {
+      e.preventDefault();
+      const payload = {
+        questionId: document.getElementById('new-q-id').value.trim(),
+        chapterId: document.getElementById('new-q-chap').value.trim(),
+        questionText: document.getElementById('new-q-text').value.trim(),
+        optionA: document.getElementById('new-q-a').value.trim(),
+        optionB: document.getElementById('new-q-b').value.trim(),
+        optionC: document.getElementById('new-q-c').value.trim(),
+        optionD: document.getElementById('new-q-d').value.trim(),
+        correctOption: document.getElementById('new-q-correct').value,
+        explanation: document.getElementById('new-q-exp').value.trim()
+      };
+
+      const res = await fetch('/api/createQuiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast("Quiz saved to data/quizzes.txt!", "success");
+        e.target.reset();
+      } else {
+        showToast(data.error || "Failed to save quiz", "error");
       }
     }
 
@@ -1936,17 +2096,37 @@
       `;
     }
 
-    function answerContestQuestion(choiceIdx) {
-      const item = sprintQuestions[activeContestStep];
-      if (choiceIdx === item.correct) {
-        activeContestScore += 50;
-        showToast("Spot on! +50 Sprint XP ⚡", "success");
-      } else {
-        showToast("Not quite — keep going!", "error");
+    async function answerContestQuestion(choiceIdx) {
+  const item = sprintQuestions[activeContestStep];
+  if (choiceIdx === item.correct) {
+    activeContestScore += 50;
+    showToast("Spot on! +50 Sprint XP ⚡", "success");
+    activeContestStep++;
+    renderContestQuestion();
+  } else {
+    showToast("Wrong answer — asking AI Tutor why...", "error");
+    try {
+      const res = await fetch('/api/aiExplain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: "Java Quiz",
+          question: item.q,
+          studentAnswer: item.options[choiceIdx],
+          correctAnswer: item.options[item.correct]
+        })
+      });
+      const data = await res.json();
+      if (data.reply) {
+        alert("AI Explanation:\n\n" + data.reply); // Or display inside contest-question-area
       }
-      activeContestStep++;
-      renderContestQuestion();
+    } catch (e) {
+      console.error(e);
     }
+    activeContestStep++;
+    renderContestQuestion();
+  }
+}
 
     function finishContestSprint() {
       clearInterval(contestTimerInterval);
@@ -2036,25 +2216,24 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    function respondAsAiTutor(prompt) {
-      const q = prompt.toLowerCase();
-      let reply = "";
-      if (q.includes("polymorphism")) {
-        reply = `<p><strong>Polymorphism</strong> lets one parent reference call overridden methods on child objects at runtime!</p>
-          <pre class="p-3 rounded-xl bg-[#071E26] text-[#00AFB9] font-mono text-xs overflow-x-auto">Animal pet = new Dog();\npet.speak(); // Calls Dog's @Override speak()</pre>`;
-      } else if (q.includes("nullpointer")) {
-        reply = `<p>A <strong>NullPointerException</strong> happens when you call a method on an object variable that is <code>null</code>.</p>
-          <p class="text-xs opacity-80">Fix it by initializing objects with <code>new</code> or wrapping nullable values in <code>Optional.ofNullable(val)</code>.</p>`;
-      } else if (q.includes("arraylist") || q.includes("linkedlist")) {
-        reply = `<p><strong>ArrayList</strong> uses a dynamic array (super fast O(1) <code>get(i)</code> lookups), while <strong>LinkedList</strong> uses doubly-linked nodes (fast O(1) <code>addFirst()</code> / <code>removeLast()</code> queue operations).</p>`;
-      } else if (q.includes("bufferedreader") || q.includes("file")) {
-        reply = `<p>Always wrap <code>BufferedReader</code> in <strong>try-with-resources</strong> so Java closes the file automatically:</p>
-          <pre class="p-3 rounded-xl bg-[#071E26] text-[#00AFB9] font-mono text-xs overflow-x-auto">try (BufferedReader br = new BufferedReader(new FileReader("data.txt"))) {\n  String line = br.readLine();\n}</pre>`;
-      } else {
-        reply = `<p>Great question! For <strong>${currentTopic ? currentTopic.title : 'Java'}</strong>, focus on breaking your logic into clean helper methods, checking edge cases (like empty inputs), and verifying your return type matches the method signature.</p>`;
-      }
-      setTimeout(() => appendChatMessage('ai', reply), 300);
+    async function respondAsAiTutor(prompt) {
+  const topicName = currentTopic ? currentTopic.title : "Java Programming";
+  try {
+    const res = await fetch('/api/aiHomework', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: topicName, question: prompt })
+    });
+    const data = await res.json();
+    if (res.ok && data.reply) {
+      appendChatMessage('ai', `<p class="whitespace-pre-line">${data.reply}</p>`);
+    } else {
+      appendChatMessage('ai', `<p class="text-[#F07167] font-bold">AI Error: ${data.error || "Could not reach AI Tutor."}</p>`);
     }
+  } catch (err) {
+    appendChatMessage('ai', `<p class="text-[#F07167] font-bold">Server connection error: ${err.message}</p>`);
+  }
+}
 
     function clearChat() {
       document.getElementById('ai-chat-messages').innerHTML = `

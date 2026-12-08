@@ -1,1 +1,2 @@
-
+Q01|CH01|Which data type stores whole numbers in Java?|String|int|double|boolean|B|int stores 32-bit signed whole numbers, whereas double stores decimals and String stores text.
+Q02|CH02|How many times does for (int i = 0; i < 3; i++) execute?|2|3|4|Infinite|B|It runs for i = 0, i = 1, and i = 2, which is 3 iterations total.

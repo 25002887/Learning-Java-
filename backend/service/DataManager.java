@@ -1,7 +1,22 @@
 package service;
 
-import java.io.*;
+import exception.InvalidInputException;
+import exception.QuizNotFoundException;
+import exception.StorageFullException;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import model.Chapter;
+import model.Lecturer;
+import model.QuizQuestion;
+import model.Student;
+import model.User;
 
 public class DataManager {
 
@@ -12,32 +27,24 @@ public class DataManager {
 
     private static final int MAX_RECORDS = 1000;
 
-    // Loads records from a text file into an array
-    private String[] loadFile(String fileName)
-            throws IOException, StorageFullException {
+    // --- FILE I/O HELPERS (Plain arrays only, no java.util.Collections) ---
 
+    private String[] loadFile(String fileName) throws IOException, StorageFullException {
         String[] records = new String[MAX_RECORDS];
         int count = 0;
 
         File file = new File(fileName);
-
         if (!file.exists()) {
             return new String[0];
         }
 
         try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(
-                        new FileInputStream(file),
-                        StandardCharsets.UTF_8))) {
-
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
-
             while ((line = reader.readLine()) != null) {
                 if (count >= MAX_RECORDS) {
-                    throw new StorageFullException(
-                            "Storage has reached its maximum capacity.");
+                    throw new StorageFullException("Storage has reached its maximum capacity.");
                 }
-
                 if (!line.trim().isEmpty()) {
                     records[count] = line;
                     count++;
@@ -46,31 +53,21 @@ public class DataManager {
         }
 
         String[] result = new String[count];
-
         for (int i = 0; i < count; i++) {
             result[i] = records[i];
         }
-
         return result;
     }
 
-    // Saves records from an array into a text file
-    private void saveFile(String fileName, String[] records)
-            throws IOException {
-
+    private void saveFile(String fileName, String[] records) throws IOException {
         File file = new File(fileName);
-
         File parent = file.getParentFile();
-
         if (parent != null) {
             parent.mkdirs();
         }
 
         try (BufferedWriter writer = new BufferedWriter(
-                new OutputStreamWriter(
-                        new FileOutputStream(file),
-                        StandardCharsets.UTF_8))) {
-
+                new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
             for (int i = 0; i < records.length; i++) {
                 writer.write(records[i]);
                 writer.newLine();
@@ -78,331 +75,230 @@ public class DataManager {
         }
     }
 
-    // Checks that fields are valid for our text-file format
-    private void validateFields(String... fields)
-            throws InvalidInputException {
-
+    private void validateFields(String... fields) throws InvalidInputException {
         for (int i = 0; i < fields.length; i++) {
             if (fields[i] == null || fields[i].trim().isEmpty()) {
-                throw new InvalidInputException(
-                        "Fields cannot be empty.");
+                throw new InvalidInputException("Fields cannot be empty.");
             }
-
-            if (fields[i].contains("|")
-                    || fields[i].contains("\n")
-                    || fields[i].contains("\r")) {
-
-                throw new InvalidInputException(
-                        "Fields cannot contain | or line breaks.");
+            if (fields[i].contains("|") || fields[i].contains("\n") || fields[i].contains("\r")) {
+                throw new InvalidInputException("Fields cannot contain | or line breaks.");
             }
         }
     }
 
-    private boolean idExists(String[] records, String id, String type) {
-        for (int i = 0; i < records.length; i++) {
-            String[] parts = records[i].split("\\|", -1);
+    // =========================
+    // USER MANAGEMENT (Polymorphism: User[] holds Lecturer & Student)
+    // =========================
 
-            if (parts.length > 1
-                    && parts[0].equals(type)
-                    && parts[1].equals(id)) {
-                return true;
+    public User[] getAllUsers() throws IOException, StorageFullException {
+        String[] lines = loadFile(USERS_FILE);
+        User[] temp = new User[lines.length];
+        int count = 0;
+
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts.length < 4) continue;
+
+            if (parts[0].equalsIgnoreCase("LECTURER")) {
+                temp[count++] = new Lecturer(parts[1], parts[2], parts[3]);
+            } else if (parts[0].equalsIgnoreCase("STUDENT")) {
+                temp[count++] = new Student(parts[1], parts[2], parts[3]);
             }
         }
 
-        return false;
+        User[] users = new User[count];
+        for (int i = 0; i < count; i++) {
+            users[i] = temp[i];
+        }
+        return users;
     }
 
-    // =========================
-    // USER MANAGEMENT
-    // =========================
-
-    public void registerUser(String userId, String password, String name)
-            throws IOException, InvalidInputException,
-            StorageFullException {
-
-        validateFields(userId, password, name);
-
-        String[] users = loadFile(USERS_FILE);
+    public User authenticate(String userId, String password)
+            throws IOException, InvalidInputException, StorageFullException {
+        validateFields(userId, password);
+        User[] users = getAllUsers();
 
         for (int i = 0; i < users.length; i++) {
-            String[] parts = users[i].split("\\|", -1);
+            if (users[i].getId().equals(userId) && users[i].getPassword().equals(password)) {
+                return users[i];
+            }
+        }
+        throw new InvalidInputException("Invalid User ID or password.");
+    }
 
-            if (parts[0].equals(userId)) {
-                throw new InvalidInputException(
-                        "User ID already exists.");
+    public void registerStudent(String userId, String name, String password)
+            throws IOException, InvalidInputException, StorageFullException {
+        validateFields(userId, name, password);
+        String[] lines = loadFile(USERS_FILE);
+
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts.length > 1 && parts[1].equals(userId)) {
+                throw new InvalidInputException("User ID already exists.");
             }
         }
 
-        if (users.length >= MAX_RECORDS) {
+        if (lines.length >= MAX_RECORDS) {
             throw new StorageFullException("User storage is full.");
         }
 
-        String[] updated = new String[users.length + 1];
-
-        for (int i = 0; i < users.length; i++) {
-            updated[i] = users[i];
+        Student newStudent = new Student(userId, name, password);
+        String[] updated = new String[lines.length + 1];
+        for (int i = 0; i < lines.length; i++) {
+            updated[i] = lines[i];
         }
-
-        updated[users.length] = userId + "|" + password + "|" + name;
-
+        updated[lines.length] = newStudent.toFileString();
         saveFile(USERS_FILE, updated);
-    }
-
-    public boolean authenticate(String userId, String password)
-            throws IOException, StorageFullException {
-
-        String[] users = loadFile(USERS_FILE);
-
-        for (int i = 0; i < users.length; i++) {
-            String[] parts = users[i].split("\\|", -1);
-
-            if (parts.length == 3
-                    && parts[0].equals(userId)
-                    && parts[1].equals(password)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public String[] getAllUsers()
-            throws IOException, StorageFullException {
-
-        return loadFile(USERS_FILE);
     }
 
     // =========================
     // CHAPTER MANAGEMENT
     // =========================
 
-    public void addChapter(String chapterId, String title,
-                           String description)
-            throws IOException, InvalidInputException,
-            StorageFullException {
+    public Chapter[] getAllChapters() throws IOException, StorageFullException {
+        String[] lines = loadFile(CHAPTERS_FILE);
+        Chapter[] temp = new Chapter[lines.length];
+        int count = 0;
 
-        validateFields(chapterId, title, description);
-
-        String[] chapters = loadFile(CHAPTERS_FILE);
-
-        for (int i = 0; i < chapters.length; i++) {
-            String[] parts = chapters[i].split("\\|", -1);
-
-            if (parts[0].equals(chapterId)) {
-                throw new InvalidInputException(
-                        "Chapter ID already exists.");
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts.length >= 5) {
+                temp[count++] = new Chapter(parts[0], parts[1], parts[2], parts[3], parts[4]);
             }
         }
 
-        if (chapters.length >= MAX_RECORDS) {
+        Chapter[] chapters = new Chapter[count];
+        for (int i = 0; i < count; i++) {
+            chapters[i] = temp[i];
+        }
+        return chapters;
+    }
+
+    public void addChapter(Chapter chapter)
+            throws IOException, InvalidInputException, StorageFullException {
+        validateFields(
+                chapter.getChapterId(),
+                chapter.getTitle(),
+                chapter.getNotes(),
+                chapter.getExercisePrompt(),
+                chapter.getExerciseAnswer()
+        );
+
+        String[] lines = loadFile(CHAPTERS_FILE);
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts[0].equals(chapter.getChapterId())) {
+                throw new InvalidInputException("Chapter ID already exists.");
+            }
+        }
+
+        if (lines.length >= MAX_RECORDS) {
             throw new StorageFullException("Chapter storage is full.");
         }
 
-        String[] updated = new String[chapters.length + 1];
-
-        for (int i = 0; i < chapters.length; i++) {
-            updated[i] = chapters[i];
+        String[] updated = new String[lines.length + 1];
+        for (int i = 0; i < lines.length; i++) {
+            updated[i] = lines[i];
         }
-
-        updated[chapters.length] =
-                chapterId + "|" + title + "|" + description;
-
+        updated[lines.length] = chapter.toFileString();
         saveFile(CHAPTERS_FILE, updated);
     }
 
-    public String[] getAllChapters()
-            throws IOException, StorageFullException {
-
-        return loadFile(CHAPTERS_FILE);
-    }
-
-    public String findChapterById(String chapterId)
-            throws IOException, StorageFullException,
-            QuizNotFoundException {
-
-        String[] chapters = loadFile(CHAPTERS_FILE);
-
+    public Chapter findChapterById(String chapterId)
+            throws IOException, StorageFullException, QuizNotFoundException {
+        Chapter[] chapters = getAllChapters();
         for (int i = 0; i < chapters.length; i++) {
-            String[] parts = chapters[i].split("\\|", -1);
-
-            if (parts[0].equals(chapterId)) {
+            if (chapters[i].getChapterId().equalsIgnoreCase(chapterId)) {
                 return chapters[i];
             }
         }
-
-        throw new QuizNotFoundException("Chapter not found.");
+        throw new QuizNotFoundException("Chapter not found: " + chapterId);
     }
 
     // =========================
-    // QUIZ MANAGEMENT
+    // QUIZ QUESTION MANAGEMENT
     // =========================
 
-    public void addQuiz(String quizId, String title, String chapterId)
-            throws IOException, InvalidInputException,
-            StorageFullException, QuizNotFoundException {
-
-        validateFields(quizId, title, chapterId);
-
-        findChapterById(chapterId);
-
-        String[] records = loadFile(QUIZZES_FILE);
-
-        if (idExists(records, quizId, "QUIZ")) {
-            throw new InvalidInputException(
-                    "Quiz ID already exists.");
-        }
-
-        if (records.length >= MAX_RECORDS) {
-            throw new StorageFullException("Quiz storage is full.");
-        }
-
-        String[] updated = new String[records.length + 1];
-
-        for (int i = 0; i < records.length; i++) {
-            updated[i] = records[i];
-        }
-
-        updated[records.length] =
-                "QUIZ|" + quizId + "|" + title + "|" + chapterId;
-
-        saveFile(QUIZZES_FILE, updated);
-    }
-
-    public String[] getAllQuizzes()
-            throws IOException, StorageFullException {
-
-        String[] records = loadFile(QUIZZES_FILE);
-
+    public QuizQuestion[] getAllQuestions() throws IOException, StorageFullException {
+        String[] lines = loadFile(QUIZZES_FILE);
+        QuizQuestion[] temp = new QuizQuestion[lines.length];
         int count = 0;
 
-        for (int i = 0; i < records.length; i++) {
-            if (records[i].startsWith("QUIZ|")) {
-                count++;
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts.length >= 9) {
+                temp[count++] = new QuizQuestion(
+                        parts[0], parts[1], parts[2], parts[3], parts[4],
+                        parts[5], parts[6], parts[7], parts[8]
+                );
             }
         }
 
-        String[] quizzes = new String[count];
-        int index = 0;
-
-        for (int i = 0; i < records.length; i++) {
-            if (records[i].startsWith("QUIZ|")) {
-                quizzes[index] = records[i];
-                index++;
-            }
+        QuizQuestion[] questions = new QuizQuestion[count];
+        for (int i = 0; i < count; i++) {
+            questions[i] = temp[i];
         }
-
-        return quizzes;
+        return questions;
     }
 
-    public String findQuizById(String quizId)
-            throws IOException, StorageFullException,
-            QuizNotFoundException {
+    public void addQuestion(QuizQuestion q)
+            throws IOException, InvalidInputException, StorageFullException, QuizNotFoundException {
+        validateFields(
+                q.getQuestionId(), q.getChapterId(), q.getQuestionText(),
+                q.getOptionA(), q.getOptionB(), q.getOptionC(), q.getOptionD(),
+                q.getCorrectOption(), q.getExplanation()
+        );
 
-        String[] records = loadFile(QUIZZES_FILE);
+        String ans = q.getCorrectOption();
+        if (!ans.equalsIgnoreCase("A") && !ans.equalsIgnoreCase("B")
+                && !ans.equalsIgnoreCase("C") && !ans.equalsIgnoreCase("D")) {
+            throw new InvalidInputException("Correct answer must be A, B, C, or D.");
+        }
 
-        for (int i = 0; i < records.length; i++) {
-            String[] parts = records[i].split("\\|", -1);
+        findChapterById(q.getChapterId());
 
-            if (parts.length > 1
-                    && parts[0].equals("QUIZ")
-                    && parts[1].equals(quizId)) {
-                return records[i];
+        String[] lines = loadFile(QUIZZES_FILE);
+        for (int i = 0; i < lines.length; i++) {
+            String[] parts = lines[i].split("\\|", -1);
+            if (parts[0].equals(q.getQuestionId())) {
+                throw new InvalidInputException("Question ID already exists.");
             }
         }
 
-        throw new QuizNotFoundException("Quiz not found.");
-    }
-
-    // =========================
-    // QUESTION MANAGEMENT
-    // =========================
-
-    public void addQuestion(String questionId, String quizId,
-                            String questionText,
-                            String optionA, String optionB,
-                            String optionC, String optionD,
-                            String correctAnswer)
-            throws IOException, InvalidInputException,
-            StorageFullException, QuizNotFoundException {
-
-        validateFields(questionId, quizId, questionText,
-                optionA, optionB, optionC, optionD, correctAnswer);
-
-        if (!correctAnswer.equalsIgnoreCase("A")
-                && !correctAnswer.equalsIgnoreCase("B")
-                && !correctAnswer.equalsIgnoreCase("C")
-                && !correctAnswer.equalsIgnoreCase("D")) {
-
-            throw new InvalidInputException(
-                    "Correct answer must be A, B, C or D.");
-        }
-
-        findQuizById(quizId);
-
-        String[] records = loadFile(QUIZZES_FILE);
-
-        for (int i = 0; i < records.length; i++) {
-            String[] parts = records[i].split("\\|", -1);
-
-            if (parts.length > 1
-                    && parts[0].equals("QUESTION")
-                    && parts[1].equals(questionId)) {
-
-                throw new InvalidInputException(
-                        "Question ID already exists.");
-            }
-        }
-
-        if (records.length >= MAX_RECORDS) {
+        if (lines.length >= MAX_RECORDS) {
             throw new StorageFullException("Question storage is full.");
         }
 
-        String[] updated = new String[records.length + 1];
-
-        for (int i = 0; i < records.length; i++) {
-            updated[i] = records[i];
+        String[] updated = new String[lines.length + 1];
+        for (int i = 0; i < lines.length; i++) {
+            updated[i] = lines[i];
         }
-
-        updated[records.length] =
-                "QUESTION|" + questionId + "|" + quizId + "|"
-                + questionText + "|" + optionA + "|" + optionB
-                + "|" + optionC + "|" + optionD + "|"
-                + correctAnswer.toUpperCase();
-
+        updated[lines.length] = q.toFileString();
         saveFile(QUIZZES_FILE, updated);
     }
 
-    public String[] getQuestionsForQuiz(String quizId)
-            throws IOException, StorageFullException {
+    public QuizQuestion[] getQuestionsByChapter(String chapterId)
+            throws IOException, StorageFullException, QuizNotFoundException {
+        QuizQuestion[] all = getAllQuestions();
+        int matchCount = 0;
 
-        String[] records = loadFile(QUIZZES_FILE);
-
-        int count = 0;
-
-        for (int i = 0; i < records.length; i++) {
-            String[] parts = records[i].split("\\|", -1);
-
-            if (parts.length > 2
-                    && parts[0].equals("QUESTION")
-                    && parts[2].equals(quizId)) {
-                count++;
+        for (int i = 0; i < all.length; i++) {
+            if (all[i].getChapterId().equalsIgnoreCase(chapterId)) {
+                matchCount++;
             }
         }
 
-        String[] questions = new String[count];
-        int index = 0;
-
-        for (int i = 0; i < records.length; i++) {
-            String[] parts = records[i].split("\\|", -1);
-
-            if (parts.length > 2
-                    && parts[0].equals("QUESTION")
-                    && parts[2].equals(quizId)) {
-                questions[index] = records[i];
-                index++;
-            }
+        if (matchCount == 0) {
+            throw new QuizNotFoundException("No quiz questions found for chapter: " + chapterId);
         }
 
-        return questions;
+        QuizQuestion[] filtered = new QuizQuestion[matchCount];
+        int idx = 0;
+        for (int i = 0; i < all.length; i++) {
+            if (all[i].getChapterId().equalsIgnoreCase(chapterId)) {
+                filtered[idx++] = all[i];
+            }
+        }
+        return filtered;
     }
 }

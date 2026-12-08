@@ -1,1 +1,2 @@
-
+CH01|Variables & Data Types|In Java, every variable must declare a data type. Use int for whole numbers (int x = 5;), double for decimals (double y = 3.14;), and String for text.|Declare an int variable named count with value 10.|int count = 10;
+CH02|Loops in Java|A for loop repeats code a fixed number of times: for (int i = 0; i < 5; i++) { System.out.println(i); }.|Write the header of a for loop that runs from i = 0 while i < 3.|for (int i = 0; i < 3; i++)
