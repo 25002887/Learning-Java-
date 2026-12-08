@@ -4,186 +4,117 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 
 public class AIService {
+    private static final String API_URL = "https://api.ilmu.ai/anthropic/v1/messages";
+    private static final String MODEL_NAME = "ilmu-glm-5.3";
 
-    private static final String API_URL =
-            "https://api.anthropic.com/v1/messages";
-
-    private static final String MODEL =
-            "claude-haiku-4-5-20251001";
-
-    private final String apiKey;
+    private String apiKey;
 
     public AIService() {
-        apiKey = System.getenv("ANTHROPIC_API_KEY");
+        String envKey = System.getenv("ANTHROPIC_API_KEY");
+        if (envKey == null || envKey.isEmpty()) {
+            envKey = System.getenv("ILMU_API_KEY");
+        }
+        this.apiKey = envKey;
     }
 
-    // Feature 1: Explain wrong answers
-    public String explainWrongAnswer(
-            String topic,
-            String question,
-            String studentAnswer,
-            String correctAnswer) throws Exception {
-
-        String prompt =
-                "You are a friendly Java tutor for beginners. "
-                + "Explain in simple language under 120 words.\n"
-                + "Topic: " + topic + "\n"
-                + "Question: " + question + "\n"
-                + "Student answer: " + studentAnswer + "\n"
-                + "Correct answer: " + correctAnswer + "\n"
-                + "Explain why the answer is wrong and give one tip.";
-
-        return askAI(prompt);
+    public AIService(String apiKey) {
+        this.apiKey = apiKey;
     }
 
-    // Feature 2: Homework assistant
-    public String askHomeworkAssistant(
-            String topic,
-            String question) throws Exception {
-
-        String prompt =
-                "You are a friendly Java FOP tutor for beginners. "
-                + "The topic is " + topic + ". "
-                + "Explain using simple language and small examples. "
-                + "Give hints instead of complete homework solutions. "
-                + "Keep your answer under 200 words.\n"
-                + "Student question: " + question;
-
-        return askAI(prompt);
+    public String askHomeworkAssistant(String topic, String studentQuestion) throws Exception {
+        return generateHomeworkHelp(topic, studentQuestion);
     }
 
-    // Send request to AI
-    private String askAI(String prompt) throws Exception {
+    public String generateHomeworkHelp(String topic, String studentQuestion) throws Exception {
+        String prompt = "You are a helpful Java programming tutor for university students. "
+                + "Topic: " + topic + ". Student Question: " + studentQuestion
+                + ". Give a clear, concise explanation with a short Java code example.";
+        return callAI(prompt);
+    }
 
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new Exception("API key is missing!");
+    public String explainWrongAnswer(String topic, String question, String studentAnswer, String correctAnswer) throws Exception {
+        String prompt = "You are a helpful Java tutor. Topic: " + topic
+                + ". Question: " + question
+                + ". The student answered: '" + studentAnswer + "', which is incorrect. "
+                + "The correct answer is: '" + correctAnswer + "'. Briefly explain why.";
+        return callAI(prompt);
+    }
+
+    private String callAI(String prompt) throws Exception {
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            throw new Exception("API key is missing. Set ANTHROPIC_API_KEY in your terminal.");
         }
 
-        String json =
-                "{"
-                + "\"model\":\"" + MODEL + "\","
-                + "\"max_tokens\":600,"
-                + "\"messages\":[{"
-                + "\"role\":\"user\","
-                + "\"content\":\"" + escapeJson(prompt) + "\""
-                + "}]"
+        String escapedPrompt = escapeJson(prompt);
+        String jsonBody = "{"
+                + "\"model\": \"" + MODEL_NAME + "\","
+                + "\"max_tokens\": 1024,"
+                + "\"messages\": [{\"role\": \"user\", \"content\": \"" + escapedPrompt + "\"}]"
                 + "}";
 
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
-
+        HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(API_URL))
                 .header("Content-Type", "application/json")
-                .header("x-api-key", apiKey)
+                .header("x-api-key", apiKey.trim())
                 .header("anthropic-version", "2023-06-01")
-                .timeout(Duration.ofSeconds(30))
-                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            throw new Exception("Network error (" + e.getClass().getSimpleName() + "): " + e.getMessage());
+        }
 
         if (response.statusCode() != 200) {
-            throw new Exception(
-                    "API Error: " + response.statusCode()
-                    + " " + response.body());
+            throw new Exception("API Error " + response.statusCode() + ": " + response.body());
         }
 
-        return extractText(response.body());
+        return extractAnthropicText(response.body());
     }
 
-    // Escape special JSON characters
-    private String escapeJson(String text) {
+    private String extractAnthropicText(String json) {
+        int contentIndex = json.indexOf("\"content\"");
+        if (contentIndex == -1) return json;
 
-        return text.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
-    }
+        int textKey = json.indexOf("\"text\"", contentIndex);
+        if (textKey == -1) return json;
 
-    // Extract AI response
-    private String extractText(String response) throws Exception {
-
-        String key = "\"text\":\"";
-
-        int start = response.indexOf(key);
-
-        if (start == -1) {
-            throw new Exception("No AI response found!");
-        }
-
-        start += key.length();
+        int colonIndex = json.indexOf(":", textKey);
+        int firstQuote = json.indexOf("\"", colonIndex + 1);
+        if (firstQuote == -1) return json;
 
         StringBuilder result = new StringBuilder();
-
-        boolean escaped = false;
-
-        for (int i = start; i < response.length(); i++) {
-
-            char c = response.charAt(i);
-
-            if (escaped) {
-
-                switch (c) {
-                    case 'n': result.append('\n'); break;
-                    case 't': result.append('\t'); break;
-                    case 'r': result.append('\r'); break;
-                    case '"': result.append('"'); break;
-                    case '\\': result.append('\\'); break;
-                    case '/': result.append('/'); break;
-                    default: result.append(c);
-                }
-
-                escaped = false;
-
+        boolean escaping = false;
+        for (int i = firstQuote + 1; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (escaping) {
+                if (c == 'n') result.append('\n');
+                else if (c == 'r') result.append('\r');
+                else if (c == 't') result.append('\t');
+                else result.append(c);
+                escaping = false;
             } else if (c == '\\') {
-
-                escaped = true;
-
+                escaping = true;
             } else if (c == '"') {
-
                 break;
-
             } else {
-
                 result.append(c);
             }
         }
-
-        return result.toString().trim();
+        return result.toString();
     }
 
-    // MAIN METHOD: Test the AI service
-    public static void main(String[] args) {
-
-        AIService ai = new AIService();
-
-        try {
-
-            System.out.println("=== FOP AI TUTOR ===");
-
-            String answer = ai.askHomeworkAssistant(
-                    "Arrays",
-                    "How do I find the highest number in an array?"
-            );
-
-            System.out.println("\nAI Answer:");
-            System.out.println(answer);
-
-        } catch (Exception e) {
-
-            System.out.println("Error: " + e.getMessage());
-        }
+    private String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                   .replace("\"", "\\\"")
+                   .replace("\n", "\\n")
+                   .replace("\r", "\\r")
+                   .replace("\t", "\\t");
     }
 }
-
-
-
-
