@@ -74,6 +74,8 @@ export ILMU_API_KEY=your_key_here
 
 # Windows CMD
 set ANTHROPIC_API_KEY=your_key_here
+# Windows PowerShell (VS Code default terminal)
+$env:ANTHROPIC_API_KEY="your_key_here"
 ```
 
 Everything else (chapters, quizzes, login) works without a key.
