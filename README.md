@@ -50,6 +50,10 @@ Server running at http://localhost:8080/index.html
 Open **http://localhost:8080/index.html** in your browser. The Java backend
 serves the page itself, so no separate web server is needed.
 
+A **sign-in screen** appears first. The session is kept for the browser tab
+(page refreshes keep you logged in); use the **Logout** button (top-right) to
+sign out.
+
 ### Default accounts
 
 | Role | User ID | Password |
@@ -57,8 +61,23 @@ serves the page itself, so no separate web server is needed.
 | Lecturer | `L001` | `pass123` |
 | Student | `S001` | `pass123` |
 
-Use the **role switch button** (top-right, "Student: …") in the GUI to log in
-as either user.
+Enter a User ID and password in the sign-in form, or use the **Quick Demo
+Login** buttons on the sign-in screen to fill in either account. Lecturers see
+the Lecturer Hub tab; students see the XP badge and student views.
+
+## Running with Docker (optional)
+
+If you have Docker installed, the included `Dockerfile` builds and runs the
+whole project in one step:
+
+```bash
+docker build -t codeloop .
+docker run -p 8080:8080 codeloop
+```
+
+Then open http://localhost:8080/index.html. To use the AI feature in Docker,
+pass the key with `-e ANTHROPIC_API_KEY=your_key_here`; note that the
+`data/*.txt` files inside the container reset when the container is removed.
 
 ## AI Feature Setup (optional)
 
