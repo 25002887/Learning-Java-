@@ -24,3 +24,5 @@ public abstract class User {
         return getClass().getSimpleName().toUpperCase() + "|" + id + "|" + name + "|" + password;
     }
 }
+
+

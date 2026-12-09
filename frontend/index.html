@@ -121,6 +121,55 @@
 </head>
 <body class="bg-[#F8FAFC] text-[#071E26] dark:bg-[#071E26] dark:text-[#F8FAFC] font-sans antialiased transition-colors duration-200 selection:bg-[#F07167] selection:text-white">
 
+  <!-- Login Screen Overlay -->
+<div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl border border-slate-200">
+    <div class="mb-6 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-600 text-white font-bold text-xl">
+        &lt;/&gt;
+      </div>
+      <h2 class="text-2xl font-bold text-slate-800">Sign in to CodeLoop</h2>
+      <p class="text-sm text-slate-500 mt-1">Enter your Student or Lecturer credentials</p>
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">User ID</label>
+        <input type="text" id="login-id" required placeholder="e.g. S001 or L001"
+               class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input type="password" id="login-password" required placeholder="••••••••"
+               class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+      </div>
+
+      <p id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+      <button type="submit"
+              class="w-full rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 transition">
+        Sign In
+      </button>
+    </form>
+
+    <!-- Quick Demo Credentials for Testing / Viva -->
+    <div class="mt-6 border-t border-slate-100 pt-4">
+      <p class="text-xs text-center text-slate-400 mb-2">Quick Demo Login</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="fillDemo('S001', 'pass123')"
+                class="rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          Student (S001)
+        </button>
+        <button type="button" onclick="fillDemo('L001', 'pass123')"
+                class="rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          Lecturer (L001)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
   <!-- Toast Notification Container (Replaces alert) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -160,24 +209,28 @@
         <span>AI Tutor</span>
         <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
       </button>
-      <button data-tab="lecturer" onclick="switchTab('lecturer')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 text-sm font-bold text-[#071E26]/75 dark:text-[#F8FAFC]/75 hover:text-[#0081A7] dark:hover:text-[#00AFB9] transition-colors">
+      <button id="nav-lecturer-hub" data-tab="lecturer" onclick="switchTab('lecturer')" class="nav-tab relative h-full px-3.5 flex items-center gap-1.5 ...">
         <span>Lecturer Hub</span>
-        <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
-      </button>
+            <span class="tab-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-[#F07167] rounded-t-full"></span>
+            </button>
     </nav>
 
     <!-- Right: Points Pill, Role Switch & Theme Toggle -->
     <div class="flex items-center gap-2.5">
-      <div class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/65 dark:bg-[#154759] border border-[#FED9B7] dark:border-[#00AFB9]/30 text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">
+      <div id="student-xp-badge" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FED9B7]/65 dark:bg-[#154759] border border-[#FED9B7] dark:border-[#00AFB9]/30 text-xs font-extrabold text-[#071E26] dark:text-[#F8FAFC]">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#F07167]"></i>
         <span id="header-user-points">1,450</span>
         <span class="text-[#0081A7] dark:text-[#00AFB9]">XP</span>
       </div>
 
-      <button onclick="toggleRoleView()" class="px-3.5 py-1.5 rounded-full bg-[#0081A7] hover:bg-[#006A8A] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all">
-        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
-        <span id="role-label">Student: Aiman</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <span id="user-role-badge" class="px-3.5 py-1.5 rounded-full bg-[#0081A7] text-white text-xs font-semibold">
+          Student: Aiman
+              </span>
+            <button onclick="logoutUser()" class="px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-600 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+             Logout
+          </button>
+      </div>
 
       <button onclick="toggleTheme()" class="p-2 rounded-full bg-white dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-[#0081A7] dark:text-[#00AFB9] hover:border-[#F07167] transition-colors" title="Toggle Light/Dark Mode">
         <i data-lucide="sun-moon" class="w-4 h-4"></i>
@@ -812,7 +865,7 @@
           <div class="flex items-start gap-3">
             <div class="w-8 h-8 rounded-2xl bg-[#0081A7] text-[#F8FAFC] font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
             <div class="p-4 rounded-2xl rounded-tl-none bg-[#F8FAFC] dark:bg-[#071E26] border border-[#FED9B7] dark:border-[#154759] text-sm space-y-2 max-w-2xl">
-              <p>Hey <strong>Aiman</strong>! 🎉 Welcome to your <strong>CodeLoop AI Tutor</strong>.</p>
+              <p>Hey <strong id="chat-user-name">Aiman</strong>! 🎉 Welcome to your <strong>CodeLoop AI Tutor</strong>.</p>
               <p class="opacity-80">Stuck on Loops, Recursion, OOP Inheritance, or Java Streams? Drop your question or paste your code below!</p>
             </div>
           </div>
@@ -2406,5 +2459,101 @@
       }, 2800);
     }
   </script>
+  <script>
+  let currentUser = null;
+
+  function fillDemo(id, password) {
+    document.getElementById('login-id').value = id;
+    document.getElementById('login-password').value = password;
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const userId = document.getElementById('login-id').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const errorBox = document.getElementById('login-error');
+    errorBox.classList.add('hidden');
+
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+        id: userId,
+        userId: userId,
+        username: userId,
+        password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.error) {
+        errorBox.textContent = data.error || 'Invalid User ID or Password.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Expected JSON from MainServer /api/login: { id, name, role }
+      currentUser = {
+        id: data.id || userId,
+        name: data.name || userId,
+        role: (data.role || 'STUDENT').toUpperCase()
+      };
+
+      sessionStorage.setItem('codeloop_user', JSON.stringify(currentUser));
+      applyRoleUI(currentUser);
+      document.getElementById('login-screen').classList.add('hidden');
+    } catch (err) {
+      errorBox.textContent = 'Cannot connect to server. Make sure MainServer is running.';
+      errorBox.classList.remove('hidden');
+    }
+  }
+
+  function applyRoleUI(user) {
+  const lecturerNav = document.getElementById('nav-lecturer-hub');
+  const xpBadge = document.getElementById('student-xp-badge');
+  const roleBadge = document.getElementById('user-role-badge');
+  const chatUserName = document.getElementById('chat-user-name');
+
+  if (chatUserName && user && user.name) {
+    chatUserName.textContent = user.name;
+  }
+
+  if (user.role === 'LECTURER') {
+    if (lecturerNav) lecturerNav.classList.remove('hidden');
+    if (xpBadge) {
+      xpBadge.classList.add('hidden');
+      xpBadge.classList.remove('sm:flex');
+    }
+    if (roleBadge) roleBadge.textContent = `Lecturer: ${user.name}`;
+  } else {
+    if (lecturerNav) lecturerNav.classList.add('hidden');
+    if (xpBadge) {
+      xpBadge.classList.remove('hidden');
+      xpBadge.classList.add('sm:flex');
+    }
+    if (roleBadge) roleBadge.textContent = `Student: ${user.name}`;
+    if (typeof switchTab === 'function') switchTab('home');
+  }
+}
+
+  function logoutUser() {
+    sessionStorage.removeItem('codeloop_user');
+    currentUser = null;
+    document.getElementById('login-form').reset();
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  // Restore session on page refresh
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = sessionStorage.getItem('codeloop_user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      applyRoleUI(currentUser);
+      document.getElementById('login-screen').classList.add('hidden');
+    }
+  });
+</script>
 </body>
 </html>
